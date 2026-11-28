@@ -5,6 +5,7 @@
       "id": "readme-skills-cli-pin",
       "framework": "skills CLI",
       "kind": "pinned_version",
+      "anchor": "npx --yes skills@1.9.1 add gfargo/tui-design-skill -a claude-code",
       "file": "README.md",
       "claim": "\"npx --yes skills@1.9.1 add gfargo/tui-design-skill\" and the install-location table \"as installed with skills@1.9.1 on 2026-11-28\"",
       "pinned_version": "1.9.1",

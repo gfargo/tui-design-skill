@@ -117,29 +117,35 @@ To update later when the skill improves:
 /plugin marketplace update tui-design-marketplace
 ```
 
-### Option B — Vercel's `npx skills` (cross-agent, no Claude Code required)
+### Option B — `npx skills` (Claude Code, Codex, Cursor, Gemini CLI, and more)
 
-The pinned CLI below requires Node.js 22.20 or newer. It auto-detects compatible agents, but the examples name the target explicitly so the destination is unambiguous:
+The pinned CLI below needs Node.js 22.20 or newer. Name the agent with `-a` so the destination is unambiguous; without `-a` it asks.
 
 ```bash
-# Install for Claude Code in the current project
-npx --yes skills@1.5.22 add gfargo/tui-design-skill -a claude-code
+# Install for one agent in the current project
+npx --yes skills@1.9.1 add gfargo/tui-design-skill -a claude-code
 
-# Install into Claude Code's global skill directory
-npx --yes skills@1.5.22 add gfargo/tui-design-skill -a claude-code -g
+# Install for that agent in your home directory instead
+npx --yes skills@1.9.1 add gfargo/tui-design-skill -a codex -g
 
-# Install for another agent
-npx --yes skills@1.5.22 add gfargo/tui-design-skill -a cursor
-npx --yes skills@1.5.22 add gfargo/tui-design-skill -a codex
-
-# List skills installed via npx skills
-npx --yes skills@1.5.22 list
-
-# Update later
-npx --yes skills@1.5.22 update tui-design
+# List installed skills, and update later
+npx --yes skills@1.9.1 list
+npx --yes skills@1.9.1 update tui-design
 ```
 
-`npx skills` discovers this skill via the same `marketplace.json` used by Option A. `-g` means the selected agent's global skill directory; the exact path depends on that agent. Upgrade the pinned CLI deliberately after checking its Node requirement and install behavior.
+Where each agent's copy lands, as installed with `skills@1.9.1` on 2026-11-28:
+
+| Agent | `-a` value | Project install | User install (`-g`) | Loads it? |
+|---|---|---|---|---|
+| Claude Code | `claude-code` | `.claude/skills/` | `~/.claude/skills/` | Yes: `/tui-design` loads it, and `/skills` lists it |
+| Codex | `codex` | `.agents/skills/` | `~/.agents/skills/` | Yes: Codex 0.171 found the project copy, and `$tui-design` calls it |
+| Gemini CLI | `gemini-cli` | `.agents/skills/` | `~/.agents/skills/` | Yes: `gemini skills list` (0.71.1) found the user copy |
+| Cursor | `cursor` | `.agents/skills/` | `~/.agents/skills/` | Installed; not checked in the agent |
+| GitHub Copilot | `github-copilot` | `.agents/skills/` | `~/.agents/skills/` | Installed; not checked in the agent |
+| OpenCode | `opencode` | `.agents/skills/` | `~/.agents/skills/` | Installed; not checked in the agent |
+| Windsurf | `windsurf` | `.windsurf/skills/` | `~/.codeium/windsurf/skills/` | Installed; not checked in the agent |
+
+Every install was byte-identical to `plugins/tui-design/skills/tui-design` on `main`. Recorded evaluations exist only for Claude Code and Codex (see [Evaluation](#evaluation)). Agents that share `.agents/skills/` share one copy.
 
 ### Option C — Claude.ai (upload the .skill file)
 
@@ -158,6 +164,8 @@ git clone https://github.com/gfargo/tui-design-skill.git
 ln -s tui-design-skill/plugins/tui-design/skills/tui-design tui-design
 ```
 
+For other agents, copy or link the same `plugins/tui-design/skills/tui-design` folder into the project or user directory from the table above. Gemini CLI can also install it from a local clone: `gemini skills install path/to/tui-design-skill/plugins/tui-design/skills/tui-design --scope user --consent` (or `--scope workspace` for `.gemini/skills/`).
+
 ### Option E — the `gfargo/skills` marketplace
 
 This skill is also in [`gfargo/skills`](https://github.com/gfargo/skills), a Claude Code marketplace with the author's other skills, such as [`vhs-cli-demos`](https://github.com/gfargo/skills) for screenshots and demo GIFs of terminal apps:
@@ -167,14 +175,23 @@ This skill is also in [`gfargo/skills`](https://github.com/gfargo/skills), a Cla
 /plugin install terminal@gfargo-skills   # terminal:tui-design and terminal:vhs-cli-demos
 ```
 
-It carries its own copy of `tui-design`, so install it instead of Option A, not alongside it.
+It carries its own copy of `tui-design`, synced from this repository's releases and sometimes a release behind, so install it instead of Option A, not alongside it.
+
+### Not verified
+
+These paths should work but have no passing run recorded here:
+
+- `gh skill install gfargo/tui-design-skill tui-design` needs GitHub CLI 2.90 or newer, and the run used 2.87.3.
+- `gemini skills install https://github.com/gfargo/tui-design-skill.git --path plugins/tui-design/skills/tui-design` failed to clone inside the test sandbox; the local-path form in Option D works.
+- [`agent-add`](https://github.com/pea3nut/agent-add) reads this layout by its source, but it was not run.
+- The Claude.ai upload (Option C) is manual. Each release's `tui-design.skill` is checked against a local build, but the upload itself was not run.
 
 ### Optional: screenshots and demo GIFs
 
 The skill hands screenshot and demo-GIF requests to the `vhs-cli-demos` skill when it is installed and otherwise falls back to its own short VHS guidance. `vhs-cli-demos` lives in the [`gfargo/skills`](https://github.com/gfargo/skills) marketplace:
 
 ```bash
-npx --yes skills@1.5.22 add gfargo/skills --skill vhs-cli-demos -a claude-code
+npx --yes skills@1.9.1 add gfargo/skills --skill vhs-cli-demos -a claude-code
 ```
 
 In Claude Code, Option E installs it together with that marketplace's own copy of `tui-design`.

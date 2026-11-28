@@ -5,6 +5,7 @@ All notable changes to the `tui-design` skill are documented here. The format is
 ## [Unreleased]
 
 ### Changed
+- **Install paths verified ([#99](https://github.com/gfargo/tui-design-skill/issues/99)):** the README's install options now pin `skills@1.9.1` (from 1.5.22) and list where each agent's copy lands for Claude Code, Codex, Gemini CLI, Cursor, GitHub Copilot, OpenCode, and Windsurf, at project and user scope, all installed and checked on 2026-11-28. Claude Code, Codex, and Gemini CLI were shown to load the installed copy. Paths that weren't run (`gh skill`, the git-URL form of `gemini skills install`, `agent-add`, the Claude.ai upload) are listed as not verified. The `skills` pin is in `scripts/reference-inventory.json`, so the weekly audit flags the next minor release.
 - **README first screen ([#98](https://github.com/gfargo/tui-design-skill/issues/98)):** the README now opens with what the skill is, a before/after excerpt from a recorded run (a 60-column layout and a too-small state that the baseline answer lacked), a one-line install, and how to call the skill by name and confirm it loaded in Claude Code and Codex. The `gfargo/skills` callout moved below Install as Option E, the clutter audit and the floor are defined where they first appear, and the hard-coded `SKILL.md` and reference line counts are gone.
 
 ### Fixed

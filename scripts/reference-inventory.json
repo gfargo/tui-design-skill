@@ -2,6 +2,17 @@
   "$comment": "Explicit inventory of version-sensitive framework references consumed by scripts/check-reference-freshness.py. Each entry is either a 'pinned_version' claim (compared against the framework's primary package registry) or a 'source_link' citation (checked for reachability only). This inventory does not track every mention in the skill content — only claims that would mislead a reader if the pinned version or link went stale. Each pinned_version and engine_floor entry has an 'anchor': the exact text in its file that the entry vouches for. A source_link that verifies a claim without being linked from the text says \"cited\": false. scripts/check_content.py checks both offline. Edit this file by hand when the underlying reference changes; the audit script never edits it or the skill content.",
   "references": [
     {
+      "id": "readme-skills-cli-pin",
+      "framework": "skills CLI",
+      "kind": "pinned_version",
+      "anchor": "npx --yes skills@1.9.1 add gfargo/tui-design-skill -a claude-code",
+      "file": "README.md",
+      "claim": "\"npx --yes skills@1.9.1 add gfargo/tui-design-skill\" and the install-location table \"as installed with skills@1.9.1 on 2026-11-28\"",
+      "pinned_version": "1.9.1",
+      "granularity": "minor",
+      "registry": { "type": "npm", "package": "skills" }
+    },
+    {
       "id": "bubbletea-major-line",
       "framework": "Bubble Tea",
       "kind": "pinned_version",

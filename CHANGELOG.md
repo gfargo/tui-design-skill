@@ -4,6 +4,10 @@ All notable changes to the `tui-design` skill are documented here. The format is
 
 ## [Unreleased]
 
+## [1.10.0] — 2026-11-28
+
+Evaluation release for [#79](https://github.com/gfargo/tui-design-skill/issues/79): the skill is now measured on design outcomes and on programs that are built and run, not only on fact recall, with recorded runs on Claude Code and Codex and a Textual pitfall that the build checks surfaced.
+
 ### Added
 - **Outcome-based design cases ([#79](https://github.com/gfargo/tui-design-skill/issues/79), phase 2):** `evals/design-outcomes-evals.json` has eight cases (52 assertions) graded on observable outcomes instead of the skill's wording: the nesting depth and signal count of a mockup, a 60-column sketch whose pane widths add up, a footer that fits in 80 and 40 columns, a screen that names the two servers that failed, a focus cue that survives plain text, four seeded defects in a Bubble Tea model, a log-viewer design, and a delete confirmation. The mockups' ground truth is checked by script and the rubric was committed before any run.
 - **Build checks ([#79](https://github.com/gfargo/tui-design-skill/issues/79), phase 3):** `evals/build-checks-evals.json` asks for three complete programs (a Bubble Tea v2 service board, a Ratatui 0.30 log viewer, and a Textual 8 task board), each reading a data file from the prompt. `scripts/runners/build_checker.py` grades them by running them: it fetches dependencies in a toolchain container pinned by digest, builds without network, then drives the program in a pseudo-terminal through ten fixed checks (starts at 80×24, shows the data, names the quit key, q and Ctrl+C quit with the terminal restored, redraws at 60×20, survives 20×6, no chromatic color under `NO_COLOR`), and writes schema-v6 automated grades with the logs and screens it read back. It was calibrated against a correct and a careless program per language, and `tests/test_build_checker.py` covers answer parsing, the terminal emulator, and two pseudo-terminal runs without Docker.
@@ -494,7 +498,8 @@ Freshness and accuracy pass on the ecosystem references. No structural changes; 
 
 Initial release. Universal TUI/CLI design principles in `SKILL.md` routing to eight reference files covering the Go, Rust, Python, and TypeScript ecosystems plus CLI basics, visual patterns, interaction patterns, and exemplar apps.
 
-[Unreleased]: https://github.com/gfargo/tui-design-skill/compare/v1.9.0...HEAD
+[Unreleased]: https://github.com/gfargo/tui-design-skill/compare/v1.10.0...HEAD
+[1.10.0]: https://github.com/gfargo/tui-design-skill/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/gfargo/tui-design-skill/compare/v1.8.2...v1.9.0
 [1.8.2]: https://github.com/gfargo/tui-design-skill/compare/v1.8.1...v1.8.2
 [1.8.1]: https://github.com/gfargo/tui-design-skill/compare/v1.8.0...v1.8.1

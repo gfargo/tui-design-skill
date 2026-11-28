@@ -333,6 +333,26 @@ class ReferenceFreshnessCliTest(unittest.TestCase):
         self.assertEqual(completed.returncode, 2)
         self.assertIn("error:", completed.stderr)
 
+    def test_all_links_reports_unlisted_links_without_failing(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "skill"
+            root.mkdir()
+            listed, gone = self.base_url("/ok"), self.base_url("/gone")
+            (root / "fixture.md").write_text(
+                f"See [docs]({listed}) and ({gone}). Placeholders such as "
+                "https://example.com/tool and http://localhost:6060/debug are skipped.\n"
+            )
+            inventory = self.write_inventory(Path(directory), [listed])
+            output = Path(directory) / "report.json"
+            completed = self.invoke(
+                "--inventory", str(inventory), "--all-links", "--links-root", str(root), "--output", str(output)
+            )
+            report = json.loads(output.read_text())
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        self.assertIn("Unlisted links: 1 checked; 1 not OK", completed.stdout)
+        unlisted = [entry for entry in report if entry["kind"] == "unlisted_link"]
+        self.assertEqual([(entry["url"], entry["status"]) for entry in unlisted], [(gone, "broken")])
+
     def test_cli_rejects_non_positive_timeout(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             inventory = self.write_inventory(Path(directory), [self.base_url("/ok")])

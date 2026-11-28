@@ -15,6 +15,7 @@ done
 
 bash -n "$repo_root/scripts/package-skill.sh"
 
+
 python3 - "$repo_root" "$expected_tag" <<'PY'
 import json
 import re
@@ -288,6 +289,9 @@ if any(path.name == ".DS_Store" for path in skill_dir.rglob(".DS_Store")):
 
 print(f"Validated skill metadata and content for {version}")
 PY
+
+# Anchors, byte budgets, inventory vs content, sample pins, and stale literals.
+python3 "$repo_root/scripts/check_content.py" "$repo_root"
 
 python3 "$repo_root/scripts/check-samples.py" verify
 

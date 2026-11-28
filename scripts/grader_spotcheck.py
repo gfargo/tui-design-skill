@@ -154,7 +154,10 @@ def run_spotcheck(run_dirs, fraction, seed, jobs, grade_fn):
 
 def render_markdown(report):
     o = report["overall"]
-    fmt = lambda x: "n/a" if x is None else f"{x:.3f}"
+
+    def fmt(x):
+        return "n/a" if x is None else f"{x:.3f}"
+
     lines = [
         "# Grader spot-check", "",
         f"A deterministic {report['fraction']:.0%} sample of trials (seed {report['seed']}) from {len(report['bundles'])} bundles, "

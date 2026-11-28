@@ -2,6 +2,44 @@
 
 `scripts/eval_harness.py` is the authoritative semantic validator for recorded runs. The JSON Schemas under `evals/schema/` are stable, machine-readable structural anchors for external tooling; once published, a schema version is immutable. A behavioral change that makes an existing valid artifact invalid requires a new version.
 
+## Running the harness
+
+The committed eval sets contain prompts and assertion rubrics. `scripts/eval_harness.py` turns them into auditable runs while staying provider-neutral: the runner command reads a prompt from stdin and writes one response to stdout, and it is invoked directly without a shell.
+
+```bash
+# Run the same set without skill injection.
+python3 scripts/eval_harness.py run \
+  --eval-set evals/v151-correction-evals.json \
+  --condition baseline --provider "provider-name" --model "exact-model-id" \
+  --runner-version "runner 1.2.3" --repeat 2 \
+  -- path/to/model-runner --its-arguments
+
+# Run it with a clean-context instruction pointing at this skill.
+python3 scripts/eval_harness.py run \
+  --eval-set evals/v151-correction-evals.json \
+  --condition with-skill --provider "provider-name" --model "exact-model-id" \
+  --runner-version "runner 1.2.3" --temperature 0 --repeat 2 \
+  -- path/to/model-runner --its-arguments
+```
+
+Each schema-v3-or-later `run.json` declares a machine-readable schema URI and records the caller-supplied exact provider/model identifiers, runner version, exposed seed and temperature, system-prompt status or hash, repetitions, runner executable name and argv hash, git commit and dirty state, host metadata, eval-set and skill hashes, prompt and response hashes, timings, exit codes, and raw artifact paths. Use `--system-prompt-file` to record only a known prompt's SHA-256 and byte length, `--no-system-prompt` when there truly is none, or neither when the runner does not expose it. Exact runner arguments are private by default; add `--record-runner-argv` only when they contain no credentials or signed URLs and the evidence needs full command reproduction. Generated work stays under ignored `evals/runs/`; copy only reviewed evidence intended for the repository into `evals/results/`. Keep credentials in the runner's environment.
+
+Grades are a separate schema-v3-or-later JSON artifact with a grader kind, name, prompt version and SHA-256, plus one ordered boolean result per rubric assertion and trial. Schema v4 also machine-links that digest to the grading-prompt file inside the evidence bundle. Model graders record provider, model, runner version, and generation metadata. The scoring command reconstructs the complete expected trial set from the eval source and rejects missing trials or assertions before calculating aggregate and per-case pass rates. Summary validation requires the grades and recomputes every aggregate rather than trusting recorded totals:
+
+```bash
+python3 scripts/eval_harness.py score \
+  --run evals/runs/RUN_ID/run.json \
+  --grades evals/runs/RUN_ID/grades.json
+
+python3 scripts/eval_harness.py validate \
+  --run evals/runs/RUN_ID/run.json \
+  --grades evals/runs/RUN_ID/grades.json \
+  --summary evals/runs/RUN_ID/summary.json \
+  --require-completed
+```
+
+Use `--prepare-only` when the model interface cannot be called as a command; it still generates the exact baseline or with-skill prompts and records the intended provider and model. The validator continues to accept schema-v2 artifacts. Evidence is portable: schema-v5 runs record the absolute skill path their with-skill prompts embedded as `skill_invocation_path`, so any checkout can reconstruct and verify them, and older with-skill bundles take that path through `--recorded-skill-path`. When eval or skill inputs have changed since a run, point `--source-root` at a clean checkout of the commit recorded in its `run.json`; `./scripts/validate-evidence.sh` does that for every committed bundle and runs in CI. See `python3 scripts/eval_harness.py --help`, the rest of this file, and the integration tests for the complete artifact contract.
+
 ## Schema versions
 
 - **v6** applies to grades only and is the current grades format: it adds the `automated` grader kind. Runs and summaries stay at **v5**, and v6 grades pair with v5 runs. Every artifact declares its canonical schema URI. New runs are always v5.

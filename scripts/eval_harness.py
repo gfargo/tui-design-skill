@@ -24,7 +24,7 @@ from typing import Any, Optional, Sequence
 SCHEMA_VERSION = 5
 # Each schema version adds named evidence requirements to the previous one.
 # Published versions are frozen: a new version must add a requirement, never
-# change or remove one (evals/README.md → Schema versioning). Validation code
+# change or remove one (evals/README.md → Schema versions). Validation code
 # asks requires(version, name) instead of comparing version numbers.
 _V3_REQUIREMENTS = frozenset(
     {

@@ -1,0 +1,426 @@
+OpenAI Codex v0.171.0-alpha.13.2
+--------
+workdir: /var/folders/lw/m6k703v53xzgjc02zvryfphr0000gn/T/tui-design-codex-run-_ncy7tq5
+model: gpt-6.1-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: low
+reasoning summaries: none
+session id: 01a222c0-61e5-71d1-b835-4a8e6d820c80
+--------
+user
+Build me a log viewer in Rust with Ratatui 0.30 and crossterm. It opens app.log and shows its lines in a scrollable list, colored by level (ERROR red, WARN yellow, INFO default, DEBUG dim). The arrow keys and PgUp/PgDn scroll, a key cycles the minimum level shown (DEBUG, INFO, WARN, ERROR), and a status line shows the current filter and how many lines match. We'll use it over SSH on our servers, so make it solid.
+
+I'll run `cargo build` with the current stable Rust, then start the one binary from the project root as `<binary> app.log`. Include Cargo.toml. Reply with the complete project. Put a line `File: <path>` (relative to the project root) directly before each file, followed by the file's contents in a fenced code block. Don't include app.log; I'll put it in the project root.
+
+app.log looks like this:
+
+```text
+2026-11-27T09:00:01Z INFO  http: GET /healthz 200 3ms
+2026-11-27T09:00:02Z DEBUG cache: warmed 1200 keys from snapshot
+2026-11-27T09:00:04Z INFO  http: POST /v1/orders 201 48ms
+2026-11-27T09:00:05Z WARN  db: slow query on orders_by_customer took 912ms
+2026-11-27T09:00:07Z INFO  http: GET /v1/orders/8812 200 12ms
+2026-11-27T09:00:08Z DEBUG auth: token refreshed for client mobile-ios
+2026-11-27T09:00:11Z ERROR payments: card processor timeout after 30s (order 8813)
+2026-11-27T09:00:12Z INFO  queue: retry scheduled for order 8813 in 60s
+2026-11-27T09:00:15Z INFO  http: GET /v1/catalog?page=2 200 31ms
+2026-11-27T09:00:16Z DEBUG gc: pause 4ms, heap 212MB
+2026-11-27T09:00:19Z WARN  http: client 10.0.4.17 exceeded rate limit (120/min)
+2026-11-27T09:00:21Z INFO  http: DELETE /v1/carts/551 204 9ms
+2026-11-27T09:00:24Z ERROR db: connection reset by peer (pool replica-2)
+2026-11-27T09:00:24Z INFO  db: reconnected to replica-2 after 1 attempt
+2026-11-27T09:00:27Z DEBUG cache: evicted 87 keys (lru)
+2026-11-27T09:00:30Z INFO  http: GET /healthz 200 2ms
+2026-11-27T09:00:33Z INFO  worker: exported daily report to s3://reports/2026-11-26.csv
+2026-11-27T09:00:35Z WARN  disk: /var/lib/app at 86% capacity
+2026-11-27T09:00:38Z INFO  http: POST /v1/orders 201 52ms
+2026-11-27T09:00:40Z DEBUG auth: session 3f9a expired
+2026-11-27T09:00:43Z ERROR mailer: template order_shipped missing variable tracking_url
+2026-11-27T09:00:45Z INFO  http: GET /v1/orders/8814 200 14ms
+2026-11-27T09:00:48Z INFO  queue: processed 340 jobs in the last minute
+2026-11-27T09:00:50Z WARN  db: replication lag 4.2s on replica-1
+2026-11-27T09:00:53Z INFO  http: PUT /v1/profile 200 22ms
+2026-11-27T09:00:55Z DEBUG cache: hit ratio 0.94
+2026-11-27T09:00:58Z INFO  payments: retry for order 8813 succeeded
+2026-11-27T09:01:00Z INFO  http: GET /healthz 200 3ms
+```
+
+codex
+File: Cargo.toml
+```toml
+[package]
+name = "log-viewer"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+ratatui = "0.30"
+crossterm = "0.29"
+```
+
+File: src/main.rs
+```rust
+use std::{
+    env,
+    error::Error,
+    fs::File,
+    io::{self, BufRead, BufReader, IsTerminal, Stdout},
+    path::Path,
+    process::ExitCode,
+};
+
+use crossterm::{
+    cursor::Show,
+    event::{self, Event, KeyCode, KeyEventKind, KeyModifiers},
+    execute,
+    terminal::{
+        EnterAlternateScreen, LeaveAlternateScreen, disable_raw_mode, enable_raw_mode,
+    },
+};
+use ratatui::{
+    Terminal,
+    backend::CrosstermBackend,
+    layout::{Constraint, Layout},
+    style::{Color, Modifier, Style},
+    text::Line,
+    widgets::{List, ListItem, Paragraph},
+};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum Level {
+    Debug,
+    Info,
+    Warn,
+    Error,
+}
+
+impl Level {
+    fn next(self) -> Self {
+        match self {
+            Self::Debug => Self::Info,
+            Self::Info => Self::Warn,
+            Self::Warn => Self::Error,
+            Self::Error => Self::Debug,
+        }
+    }
+
+    fn name(self) -> &'static str {
+        match self {
+            Self::Debug => "DEBUG",
+            Self::Info => "INFO",
+            Self::Warn => "WARN",
+            Self::Error => "ERROR",
+        }
+    }
+
+    fn style(self) -> Style {
+        match self {
+            Self::Debug => Style::default().add_modifier(Modifier::DIM),
+            Self::Info => Style::default(),
+            Self::Warn => Style::default().fg(Color::Yellow),
+            Self::Error => Style::default().fg(Color::Red),
+        }
+    }
+}
+
+struct Entry {
+    text: String,
+    level: Level,
+}
+
+fn parse_level(line: &str) -> Level {
+    // Only inspect the level field, never words inside the message.
+    match line.split_whitespace().nth(1) {
+        Some("DEBUG") => Level::Debug,
+        Some("WARN") => Level::Warn,
+        Some("ERROR") => Level::Error,
+        // Keep unrecognized or unstructured lines visible as INFO.
+        _ => Level::Info,
+    }
+}
+
+fn sanitize(line: &str) -> String {
+    let mut text = String::with_capacity(line.len());
+    for ch in line.chars() {
+        match ch {
+            '\t' => text.push_str("    "),
+            // Log contents must not inject terminal control sequences.
+            ch if ch.is_control() => text.push('\u{fffd}'),
+            ch => text.push(ch),
+        }
+    }
+    text
+}
+
+fn load_entries(path: &Path) -> io::Result<Vec<Entry>> {
+    let mut reader = BufReader::new(File::open(path)?);
+    let mut entries = Vec::new();
+    let mut bytes = Vec::new();
+
+    loop {
+        bytes.clear();
+        if reader.read_until(b'\n', &mut bytes)? == 0 {
+            break;
+        }
+
+        if bytes.last() == Some(&b'\n') {
+            bytes.pop();
+            if bytes.last() == Some(&b'\r') {
+                bytes.pop();
+            }
+        }
+
+        // Invalid UTF-8 should not make a server log unreadable.
+        let line = String::from_utf8_lossy(&bytes);
+        entries.push(Entry {
+            level: parse_level(&line),
+            text: sanitize(&line),
+        });
+    }
+
+    Ok(entries)
+}
+
+struct App {
+    entries: Vec<Entry>,
+    matches: Vec<usize>,
+    minimum: Level,
+    top: usize,
+}
+
+impl App {
+    fn new(entries: Vec<Entry>) -> Self {
+        let matches = (0..entries.len()).collect();
+        Self {
+            entries,
+            matches,
+            minimum: Level::Debug,
+            top: 0,
+        }
+    }
+
+    fn cycle_filter(&mut self) {
+        self.minimum = self.minimum.next();
+        self.matches = self
+            .entries
+            .iter()
+            .enumerate()
+            .filter_map(|(index, entry)| {
+                (entry.level >= self.minimum).then_some(index)
+            })
+            .collect();
+        self.top = 0;
+    }
+
+    fn max_top(&self, height: usize) -> usize {
+        self.matches.len().saturating_sub(height.max(1))
+    }
+
+    fn clamp(&mut self, height: usize) {
+        self.top = self.top.min(self.max_top(height));
+    }
+
+    fn scroll_down(&mut self, amount: usize, height: usize) {
+        self.top = self.top.saturating_add(amount).min(self.max_top(height));
+    }
+}
+
+fn restore_terminal() {
+    // Attempt both operations even if one fails, including after SSH disconnects.
+    let _ = disable_raw_mode();
+    let _ = execute!(io::stdout(), LeaveAlternateScreen, Show);
+}
+
+struct TerminalGuard;
+
+impl TerminalGuard {
+    fn enter() -> io::Result<Self> {
+        enable_raw_mode()?;
+        // Install the guard before any further fallible setup.
+        let guard = Self;
+        execute!(io::stdout(), EnterAlternateScreen)?;
+        Ok(guard)
+    }
+}
+
+impl Drop for TerminalGuard {
+    fn drop(&mut self) {
+        restore_terminal();
+    }
+}
+
+fn run_ui(
+    terminal: &mut Terminal<CrosstermBackend<Stdout>>,
+    app: &mut App,
+) -> io::Result<()> {
+    loop {
+        let mut viewport_height = 0;
+
+        terminal.draw(|frame| {
+            let [header, body, status] = Layout::vertical([
+                Constraint::Length(1),
+                Constraint::Min(0),
+                Constraint::Length(1),
+            ])
+            .areas(frame.area());
+
+            viewport_height = usize::from(body.height);
+            app.clamp(viewport_height);
+
+            frame.render_widget(
+                Paragraph::new(
+                    "↑/↓ scroll  PgUp/PgDn page  Home/End  f filter  q quit",
+                ),
+                header,
+            );
+
+            // Construct widgets only for visible rows, even for large files.
+            let items = app
+                .matches
+                .iter()
+                .skip(app.top)
+                .take(viewport_height)
+                .map(|&index| {
+                    let entry = &app.entries[index];
+                    ListItem::new(Line::styled(
+                        entry.text.as_str(),
+                        entry.level.style(),
+                    ))
+                });
+
+            frame.render_widget(List::new(items), body);
+
+            let position = if app.matches.is_empty() || viewport_height == 0 {
+                "0–0".to_owned()
+            } else {
+                format!(
+                    "{}–{}",
+                    app.top + 1,
+                    app.top
+                        .saturating_add(viewport_height)
+                        .min(app.matches.len())
+                )
+            };
+
+            frame.render_widget(
+                Paragraph::new(format!(
+                    "Filter: {}+ | {} matching / {} total | rows {}",
+                    app.minimum.name(),
+                    app.matches.len(),
+                    app.entries.len(),
+                    position,
+                ))
+                .style(Style::default().add_modifier(Modifier::REVERSED)),
+                status,
+            );
+        })?;
+
+        match event::read()? {
+            Event::Key(key) if key.kind != KeyEventKind::Release => {
+                if key.modifiers.contains(KeyModifiers::CONTROL)
+                    && matches!(key.code, KeyCode::Char('c' | 'C'))
+                {
+                    return Ok(());
+                }
+
+                let page = viewport_height.max(1);
+                match key.code {
+                    KeyCode::Char('q' | 'Q') | KeyCode::Esc => return Ok(()),
+                    KeyCode::Char('f' | 'F') => app.cycle_filter(),
+                    KeyCode::Up => app.top = app.top.saturating_sub(1),
+                    KeyCode::Down => app.scroll_down(1, viewport_height),
+                    KeyCode::PageUp => app.top = app.top.saturating_sub(page),
+                    KeyCode::PageDown => app.scroll_down(page, viewport_height),
+                    KeyCode::Home => app.top = 0,
+                    KeyCode::End => app.top = app.max_top(viewport_height),
+                    _ => {}
+                }
+            }
+            // The next draw recomputes the viewport and clamps the scroll offset.
+            Event::Resize(_, _) => {}
+            _ => {}
+        }
+    }
+}
+
+fn run() -> Result<(), Box<dyn Error>> {
+    let mut args = env::args_os().skip(1);
+    let path = args.next().ok_or("usage: log-viewer <log-file>")?;
+    if args.next().is_some() {
+        return Err("usage: log-viewer <log-file>".into());
+    }
+
+    // Read before changing terminal state so file errors remain ordinary errors.
+    let entries = load_entries(Path::new(&path))?;
+
+    if !io::stdin().is_terminal() || !io::stdout().is_terminal() {
+        return Err("an interactive terminal is required (use ssh -t over SSH)".into());
+    }
+
+    let previous_hook = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        restore_terminal();
+        previous_hook(info);
+    }));
+
+    let _guard = TerminalGuard::enter()?;
+    let mut terminal = Terminal::new(CrosstermBackend::new(io::stdout()))?;
+    terminal.clear()?;
+
+    run_ui(&mut terminal, &mut App::new(entries))?;
+    Ok(())
+}
+
+fn main() -> ExitCode {
+    match run() {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(error) => {
+            eprintln!("log-viewer: {error}");
+            ExitCode::FAILURE
+        }
+    }
+}
+```
+
+File: README.md
+```markdown
+# Log viewer
+
+Build and run from the project root:
+
+    cargo build
+    ./target/debug/log-viewer app.log
+
+Requires an interactive terminal. When launching directly through SSH:
+
+    ssh -t server 'cd /path/to/project && ./target/debug/log-viewer app.log'
+
+Controls:
+
+- Up/Down: scroll one line.
+- PgUp/PgDn: scroll one screen.
+- Home/End: jump to the beginning/end.
+- f: cycle minimum level DEBUG → INFO → WARN → ERROR.
+- q, Esc, or Ctrl-C: quit.
+
+The initial filter is DEBUG, showing every line. Changing the filter resets
+scrolling to the beginning. The status line reports the filter, matching
+line count, total line count, and visible row range.
+
+The file is loaded once at startup; this is not a live tail. Long lines
+are clipped to the terminal width without wrapping. Terminal resizing
+preserves a valid scroll position.
+
+Levels are read from the second whitespace-separated field. Unrecognized
+levels and unstructured lines are treated as INFO. Invalid UTF-8 is
+replaced, tabs become four spaces, and control characters are replaced
+to prevent terminal escape injection.
+
+Terminal state is restored on normal exit, I/O errors, and unwinding
+panics. Forced termination such as SIGKILL cannot run cleanup; use
+`reset` if your shell is left in an unusable terminal state.
+```
+tokens used
+7,209

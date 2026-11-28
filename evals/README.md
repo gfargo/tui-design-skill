@@ -165,3 +165,5 @@ python3 scripts/runners/build_checker.py --run evals/runs/RUN_ID/run.json --jobs
 ```
 
 The checker needs Docker. It copies itself into the run directory as `checker.py`, which grades.json links by digest, and records the Docker version, platform, image digests, and toolchain versions in `grader.tools`. Each trial's fetch and build logs, resolved dependencies, and the screens it read back are kept under `checks/<trial_id>/`. Launches run one at a time so concurrent builds cannot slow a timed check. The checker was calibrated against a correct and a careless program for each language before any recorded run, and `tests/test_build_checker.py` drives two small programs through the same pseudo-terminal checks without Docker.
+
+A fetch can fail for reasons outside the answer, such as a stream error from a module proxy. The checker doesn't retry, so when a fetch log shows a network error, regrade the whole run and say so in the report. The first recorded runs are in `evals/results/v1.9.0-claude-build-checks-comparison/` and `v1.9.0-codex-build-checks-comparison/`.

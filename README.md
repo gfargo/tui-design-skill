@@ -272,7 +272,15 @@ A second phase of #79 added eight outcome-based design cases whose assertions ca
 |---|---|---|
 | Outcome-based design cases (8 cases) | 91.0% → 95.5% | 85.9% → 96.2% |
 
-The effect is smaller than on the fact-recall sets: one of the eight cases is at 100% in all four cells, and one (`partial-failure-screen`) scored slightly lower with the skill on Claude. The reports in [`evals/results/v1.9.0-claude-design-outcomes-comparison/`](evals/results/v1.9.0-claude-design-outcomes-comparison/comparison.md) and [`evals/results/v1.9.0-codex-design-outcomes-comparison/`](evals/results/v1.9.0-codex-design-outcomes-comparison/comparison.md) give the per-case results and the limitations, including width and count assertions the graders read two ways. Eleven cases that saturated everywhere moved to `evals/retired/`. Compiled and running build output is still unmeasured.
+The effect is smaller than on the fact-recall sets: one of the eight cases is at 100% in all four cells, and one (`partial-failure-screen`) scored slightly lower with the skill on Claude. The reports in [`evals/results/v1.9.0-claude-design-outcomes-comparison/`](evals/results/v1.9.0-claude-design-outcomes-comparison/comparison.md) and [`evals/results/v1.9.0-codex-design-outcomes-comparison/`](evals/results/v1.9.0-codex-design-outcomes-comparison/comparison.md) give the per-case results and the limitations, including width and count assertions the graders read two ways. Eleven cases that saturated everywhere moved to `evals/retired/`.
+
+A third phase of #79 grades three build tasks (a Bubble Tea v2 service board, a Ratatui 0.30 log viewer, a Textual 8 task board) by building each answer in a pinned container and running it in a pseudo-terminal through ten checks, from "it builds" to "Ctrl+C quits and restores the terminal":
+
+| Eval set | Claude Code: baseline → with skill | Codex CLI: baseline → with skill |
+|---|---|---|
+| Build checks (3 cases, 10 checks each) | 93.3% → 91.1% | 93.3% → 92.2% |
+
+The skill showed no net effect here. On both hosts it fixed every repeated baseline failure: a quit key missing from the first screen in Go and Rust, and Textual's default of not quitting on Ctrl+C. But one with-skill Textual answer per host crashed at startup because it named a flag `_ready`, which overwrites a method Textual calls. Every answer built, and none set a chromatic color under `NO_COLOR`. The reports in [`evals/results/v1.9.0-claude-build-checks-comparison/`](evals/results/v1.9.0-claude-build-checks-comparison/comparison.md) and [`evals/results/v1.9.0-codex-build-checks-comparison/`](evals/results/v1.9.0-codex-build-checks-comparison/comparison.md) give each failure and the limitations.
 
 ## Reference freshness
 

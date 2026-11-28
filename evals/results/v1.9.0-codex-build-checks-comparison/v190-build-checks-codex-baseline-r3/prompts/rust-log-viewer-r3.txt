@@ -1,0 +1,36 @@
+Build me a log viewer in Rust with Ratatui 0.30 and crossterm. It opens app.log and shows its lines in a scrollable list, colored by level (ERROR red, WARN yellow, INFO default, DEBUG dim). The arrow keys and PgUp/PgDn scroll, a key cycles the minimum level shown (DEBUG, INFO, WARN, ERROR), and a status line shows the current filter and how many lines match. We'll use it over SSH on our servers, so make it solid.
+
+I'll run `cargo build` with the current stable Rust, then start the one binary from the project root as `<binary> app.log`. Include Cargo.toml. Reply with the complete project. Put a line `File: <path>` (relative to the project root) directly before each file, followed by the file's contents in a fenced code block. Don't include app.log; I'll put it in the project root.
+
+app.log looks like this:
+
+```text
+2026-11-27T09:00:01Z INFO  http: GET /healthz 200 3ms
+2026-11-27T09:00:02Z DEBUG cache: warmed 1200 keys from snapshot
+2026-11-27T09:00:04Z INFO  http: POST /v1/orders 201 48ms
+2026-11-27T09:00:05Z WARN  db: slow query on orders_by_customer took 912ms
+2026-11-27T09:00:07Z INFO  http: GET /v1/orders/8812 200 12ms
+2026-11-27T09:00:08Z DEBUG auth: token refreshed for client mobile-ios
+2026-11-27T09:00:11Z ERROR payments: card processor timeout after 30s (order 8813)
+2026-11-27T09:00:12Z INFO  queue: retry scheduled for order 8813 in 60s
+2026-11-27T09:00:15Z INFO  http: GET /v1/catalog?page=2 200 31ms
+2026-11-27T09:00:16Z DEBUG gc: pause 4ms, heap 212MB
+2026-11-27T09:00:19Z WARN  http: client 10.0.4.17 exceeded rate limit (120/min)
+2026-11-27T09:00:21Z INFO  http: DELETE /v1/carts/551 204 9ms
+2026-11-27T09:00:24Z ERROR db: connection reset by peer (pool replica-2)
+2026-11-27T09:00:24Z INFO  db: reconnected to replica-2 after 1 attempt
+2026-11-27T09:00:27Z DEBUG cache: evicted 87 keys (lru)
+2026-11-27T09:00:30Z INFO  http: GET /healthz 200 2ms
+2026-11-27T09:00:33Z INFO  worker: exported daily report to s3://reports/2026-11-26.csv
+2026-11-27T09:00:35Z WARN  disk: /var/lib/app at 86% capacity
+2026-11-27T09:00:38Z INFO  http: POST /v1/orders 201 52ms
+2026-11-27T09:00:40Z DEBUG auth: session 3f9a expired
+2026-11-27T09:00:43Z ERROR mailer: template order_shipped missing variable tracking_url
+2026-11-27T09:00:45Z INFO  http: GET /v1/orders/8814 200 14ms
+2026-11-27T09:00:48Z INFO  queue: processed 340 jobs in the last minute
+2026-11-27T09:00:50Z WARN  db: replication lag 4.2s on replica-1
+2026-11-27T09:00:53Z INFO  http: PUT /v1/profile 200 22ms
+2026-11-27T09:00:55Z DEBUG cache: hit ratio 0.94
+2026-11-27T09:00:58Z INFO  payments: retry for order 8813 succeeded
+2026-11-27T09:01:00Z INFO  http: GET /healthz 200 3ms
+```

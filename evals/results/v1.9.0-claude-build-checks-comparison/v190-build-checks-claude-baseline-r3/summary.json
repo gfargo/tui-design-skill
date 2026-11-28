@@ -1,0 +1,36 @@
+{
+  "schema_version": 5,
+  "artifact_type": "tui-design-eval-summary",
+  "run_id": "v190-build-checks-claude-baseline-r3",
+  "created_at": "2026-11-28T18:25:37Z",
+  "run_manifest_sha256": "05b7f9c5eed65cede5d4fc17f05fa1193248b8035b98ddd37bb63ae7221581aa",
+  "grades_file": "grades.json",
+  "grades_sha256": "be8f099a4eb38f01936b76698253872d65770800659a4af643cd65cabbe3c435",
+  "passed": 84,
+  "total": 90,
+  "pass_rate": 0.9333333333333333,
+  "by_case": [
+    {
+      "case_id": "go-service-board",
+      "case_name": "go-service-board",
+      "passed": 30,
+      "total": 30,
+      "pass_rate": 1.0
+    },
+    {
+      "case_id": "rust-log-viewer",
+      "case_name": "rust-log-viewer",
+      "passed": 27,
+      "total": 30,
+      "pass_rate": 0.9
+    },
+    {
+      "case_id": "python-task-board",
+      "case_name": "python-task-board",
+      "passed": 27,
+      "total": 30,
+      "pass_rate": 0.9
+    }
+  ],
+  "schema": "https://raw.githubusercontent.com/gfargo/tui-design-skill/main/evals/schema/v5/summary.schema.json"
+}

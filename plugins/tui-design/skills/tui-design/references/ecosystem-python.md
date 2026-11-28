@@ -327,11 +327,12 @@ Textual redirects `sys.stdout` and `sys.stderr` while the app runs, so `print()`
 
 ### Pitfalls
 
-1. **Reactives in `__init__` fire watchers before mount** → `NoMatches` errors when watchers try to query DOM. Init in `on_mount` or use the `self.set_reactive(MyClass.attr, value)` method to bypass validators and watchers.
-2. **Don't bypass Textual's stdout capture** (see Debugging). `print()` is safe, but `sys.__stdout__`, fd 1 and inherited child-process output corrupt the screen; run children inside `self.suspend()`.
-3. **Inside Textual, use `ProgressBar` widget**, not Rich's `Live`/`Progress` — they fight each other for the screen.
-4. **`can_focus = True`** on custom widgets that should receive key events. Without this, key events bypass them.
-5. **`DataTable.add_rows()` is not a bulk-insert optimization.** It is a plain loop over `add_row()`, paying the same per-row cost, so switching to it won't speed up a slow bulk insert.
+1. **Reactives in `__init__` fire watchers before mount** → `NoMatches` errors when watchers try to query DOM. Set the starting value with `self.set_reactive(MyClass.attr, value)`, which skips validators and watchers (the watcher then skips that value at mount too), or assign in `on_mount`, where the composed children already exist and the watcher runs normally. If you keep a "mounted yet" flag of your own, give it a name Textual doesn't use (next item). A `Widget` watcher can test `self.is_mounted`, but it turns true only after `on_mount` returns, so that guard also skips assignments made in `on_mount`; on `App`, `is_mounted` is a method that takes a widget, so `self.is_mounted` is always truthy.
+2. **Don't name your own attributes after Textual's private ones.** `App` and `Widget` subclasses share their instance namespace with Textual, so `self._ready = False` in `__init__` replaces the private `App._ready()` coroutine that the message loop awaits at startup, and the app dies with `TypeError: 'bool' object is not callable` ([`app.py`](https://github.com/Textualize/textual/blob/v8.2.8/src/textual/app.py#L3457), `App._process_messages`). Shadowing a private attribute is quieter but no safer: `MessagePump.__init__` sets `_running`, `_closing`, `_closed`, `_parent`, `_task`, `_timers` and `_is_mounted` ([`message_pump.py`](https://github.com/Textualize/textual/blob/v8.2.8/src/textual/message_pump.py#L118), `MessagePump.__init__`), and `App` adds `_exit`, `_loop` and `_dom_ready`. Name your state for what it means (`_tasks_loaded`, `_board_built`) rather than a generic `_ready` or `_running`; a leading underscore doesn't make a name private to your subclass.
+3. **Don't bypass Textual's stdout capture** (see Debugging). `print()` is safe, but `sys.__stdout__`, fd 1 and inherited child-process output corrupt the screen; run children inside `self.suspend()`.
+4. **Inside Textual, use `ProgressBar` widget**, not Rich's `Live`/`Progress` — they fight each other for the screen.
+5. **`can_focus = True`** on custom widgets that should receive key events. Without this, key events bypass them.
+6. **`DataTable.add_rows()` is not a bulk-insert optimization.** It is a plain loop over `add_row()`, paying the same per-row cost, so switching to it won't speed up a slow bulk insert.
 
 ---
 

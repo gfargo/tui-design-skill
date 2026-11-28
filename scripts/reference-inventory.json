@@ -486,6 +486,20 @@
       "url": "https://github.com/Textualize/textual/blob/v8.2.8/src/textual/app.py"
     },
     {
+      "id": "textual-app-ready-hook-source",
+      "framework": "Textual",
+      "kind": "source_link",
+      "file": "plugins/tui-design/skills/tui-design/references/ecosystem-python.md",
+      "url": "https://github.com/Textualize/textual/blob/v8.2.8/src/textual/app.py#L3457"
+    },
+    {
+      "id": "textual-message-pump-private-attrs-source",
+      "framework": "Textual",
+      "kind": "source_link",
+      "file": "plugins/tui-design/skills/tui-design/references/ecosystem-python.md",
+      "url": "https://github.com/Textualize/textual/blob/v8.2.8/src/textual/message_pump.py#L118"
+    },
+    {
       "id": "go-os-signal-sigpipe",
       "framework": "Go",
       "kind": "source_link",

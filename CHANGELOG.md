@@ -4,6 +4,9 @@ All notable changes to the `tui-design` skill are documented here. The format is
 
 ## [Unreleased]
 
+### Fixed
+- **Bubble Tea v2.2.0 re-verified:** *ecosystem-go.md* now names v2.2.x as current and adds `View.ProgramResume` (OSC 7577), which tells a supporting terminal how to bring the program back after it restarts. Leave it nil in the last view when the user quits. Every other Bubble Tea claim was rechecked against the v2.2.0 source and still holds: the program status is not cleared on exit, `OnMouse` runs against the last drawn view while `Update` still gets the event, `KeyboardEnhancementsMsg` is unchanged, `tea.Println` prints nothing on the alt screen, and `ExecProcess` keeps its sequence (since v2.1.2 it also blanks the view before handing over the terminal). A program that panics inside a `tea.Batch` command left the terminal fully restored on both v2.1.0 and v2.2.0 when driven in a pseudo-terminal. The two inventory pins and the `tea.go` and `exec.go` source links move to v2.2.0, and the Go sample harness now builds against v2.2.0.
+
 ## [1.10.0] — 2026-11-28
 
 Evaluation release for [#79](https://github.com/gfargo/tui-design-skill/issues/79): the skill is now measured on design outcomes and on programs that are built and run, not only on fact recall, with recorded runs on Claude Code and Codex and a Textual pitfall that the build checks surfaced.

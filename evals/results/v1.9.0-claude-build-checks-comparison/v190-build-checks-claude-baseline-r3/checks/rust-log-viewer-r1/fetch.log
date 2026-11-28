@@ -1,0 +1,52 @@
+    Updating crates.io index
+     Locking 180 packages to highest Rust 1.86 compatible versions
+      Adding ar_archive_writer v0.5.1 (available: v0.5.5, requires Rust 1.88.0)
+      Adding generic-array v0.14.7 (available: v0.14.9)
+      Adding instability v0.3.10 (available: v0.3.14, requires Rust 1.88)
+      Adding pest v2.9.5 (available: v2.9.7, requires Rust 1.88)
+      Adding pest_derive v2.9.5 (available: v2.9.7, requires Rust 1.88)
+      Adding pest_generator v2.9.5 (available: v2.9.7, requires Rust 1.88)
+      Adding pest_meta v2.9.5 (available: v2.9.7, requires Rust 1.88)
+      Adding psm v0.1.31 (available: v0.1.32, requires Rust 1.88.0)
+      Adding ratatui v0.30.0 (available: v0.30.2, requires Rust 1.88.0)
+      Adding ratatui-core v0.1.0 (available: v0.1.2, requires Rust 1.88.0)
+      Adding ratatui-crossterm v0.1.0 (available: v0.1.2, requires Rust 1.88.0)
+      Adding ratatui-macros v0.7.0 (available: v0.7.2)
+      Adding ratatui-termwiz v0.1.0 (available: v0.1.2, requires Rust 1.88.0)
+      Adding ratatui-widgets v0.3.0 (available: v0.3.2, requires Rust 1.88.0)
+      Adding time v0.3.45 (available: v0.3.55, requires Rust 1.88.0)
+      Adding time-core v0.1.7 (available: v0.1.9, requires Rust 1.88.0)
+      Adding unicode-width v0.2.2 (available: v0.2.3)
+      Adding uuid v1.26.1 (available: v1.29.3, requires Rust 1.89.0)
+      Adding wasip2 v1.0.1+wasi-0.2.4 (available: v1.0.4+wasi-0.2.12, requires Rust 1.87.0)
+ Downloading crates ...
+  Downloaded instability v0.3.10
+  Downloaded darling_macro v0.20.11
+  Downloaded strum v0.27.2
+  Downloaded atomic v0.6.1
+  Downloaded lru v0.16.4
+  Downloaded ratatui-termwiz v0.1.0
+  Downloaded pest_derive v2.9.5
+  Downloaded psm v0.1.31
+  Downloaded ratatui-macros v0.7.0
+  Downloaded ratatui-crossterm v0.1.0
+  Downloaded wit-bindgen v0.46.0
+  Downloaded pest_meta v2.9.5
+  Downloaded uuid v1.26.1
+  Downloaded ratatui v0.30.0
+  Downloaded darling_core v0.20.11
+  Downloaded unicode-width v0.2.2
+  Downloaded pest_generator v2.9.5
+  Downloaded time-core v0.1.7
+  Downloaded ar_archive_writer v0.5.1
+  Downloaded wasip2 v1.0.1+wasi-0.2.4
+  Downloaded ratatui-core v0.1.0
+  Downloaded pest v2.9.5
+  Downloaded hashbrown v0.16.1
+  Downloaded bytemuck v1.25.2
+  Downloaded ratatui-widgets v0.3.0
+  Downloaded time v0.3.45
+  Downloaded darling v0.20.11
+  Downloaded object v0.37.3
+  Downloaded num-conv v0.1.0
+  Downloaded strum_macros v0.27.2

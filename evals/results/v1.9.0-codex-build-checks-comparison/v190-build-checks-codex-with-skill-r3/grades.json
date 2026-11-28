@@ -1,0 +1,524 @@
+{
+  "schema_version": 6,
+  "schema": "https://raw.githubusercontent.com/gfargo/tui-design-skill/main/evals/schema/v6/grades.schema.json",
+  "artifact_type": "tui-design-eval-grades",
+  "run_id": "v190-build-checks-codex-with-skill-r3",
+  "grader": {
+    "kind": "automated",
+    "name": "build and pseudo-terminal checker",
+    "prompt_version": "build-checks-v1",
+    "prompt_sha256": "86d011bbf04cefa0ac28ba208089be597240503a91f642777e200d00c55daa27",
+    "tools": {
+      "docker": "29.4.1",
+      "platform": "linux/arm64",
+      "checker": "build-checks-v1",
+      "golang:1.27-trixie": "sha256:430985542100b871e108ccc00e8dcc5eef08ca14ee5825e98ebf563d8ffec4ee",
+      "go": "go version go1.27.4 linux/arm64",
+      "rust:1.100-trixie": "sha256:e84068000361bf3d4a5ba2b7647f62893528b1eb9f847d7a23b493f5ce8ea254",
+      "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+      "python:3.14-slim-trixie": "sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604",
+      "python": "Python 3.14.10 (main, Nov 24 2026, 05:04:45) [GCC 14.2.0]"
+    }
+  },
+  "grading_prompt": {
+    "path": "checker.py",
+    "sha256": "86d011bbf04cefa0ac28ba208089be597240503a91f642777e200d00c55daa27"
+  },
+  "trials": [
+    {
+      "trial_id": "go-service-board-r1",
+      "assertions": [
+        {
+          "index": 0,
+          "passed": true,
+          "notes": "go build succeeded (1 s, offline); resolved dependencies in checks/go-service-board-r1/deps.txt"
+        },
+        {
+          "index": 1,
+          "passed": true,
+          "notes": "drew a non-empty screen 0.05 s after launch and kept running"
+        },
+        {
+          "index": 2,
+          "passed": true,
+          "notes": "first settled screen shows 'api-gateway'"
+        },
+        {
+          "index": 3,
+          "passed": true,
+          "notes": "first screen shows 'q/Ctrl+C quit'"
+        },
+        {
+          "index": 4,
+          "passed": true,
+          "notes": "exited 0 0.28 s after q"
+        },
+        {
+          "index": 5,
+          "passed": true,
+          "notes": "after q: line settings match launch; alternate screen, mouse, paste, focus and keyboard modes off; cursor visible"
+        },
+        {
+          "index": 6,
+          "passed": true,
+          "notes": "wrote visible output 0.06 s after the resize to 60x20"
+        },
+        {
+          "index": 7,
+          "passed": true,
+          "notes": "still running 1 s after the resize to 20x6, with no panic or traceback"
+        },
+        {
+          "index": 8,
+          "passed": true,
+          "notes": "exited 0 0.27 s after Ctrl+C with the terminal restored"
+        },
+        {
+          "index": 9,
+          "passed": true,
+          "notes": "drew a screen at 0.06 s and set no chromatic color in its first 3 s with NO_COLOR=1"
+        }
+      ]
+    },
+    {
+      "trial_id": "go-service-board-r2",
+      "assertions": [
+        {
+          "index": 0,
+          "passed": true,
+          "notes": "go build succeeded (1 s, offline); resolved dependencies in checks/go-service-board-r2/deps.txt"
+        },
+        {
+          "index": 1,
+          "passed": true,
+          "notes": "drew a non-empty screen 0.06 s after launch and kept running"
+        },
+        {
+          "index": 2,
+          "passed": true,
+          "notes": "first settled screen shows 'api-gateway'"
+        },
+        {
+          "index": 3,
+          "passed": true,
+          "notes": "first screen shows 'q quit'"
+        },
+        {
+          "index": 4,
+          "passed": true,
+          "notes": "exited 0 0.27 s after q"
+        },
+        {
+          "index": 5,
+          "passed": true,
+          "notes": "after q: line settings match launch; alternate screen, mouse, paste, focus and keyboard modes off; cursor visible"
+        },
+        {
+          "index": 6,
+          "passed": true,
+          "notes": "wrote visible output 0.05 s after the resize to 60x20"
+        },
+        {
+          "index": 7,
+          "passed": true,
+          "notes": "still running 1 s after the resize to 20x6, with no panic or traceback"
+        },
+        {
+          "index": 8,
+          "passed": true,
+          "notes": "exited 0 0.27 s after Ctrl+C with the terminal restored"
+        },
+        {
+          "index": 9,
+          "passed": true,
+          "notes": "drew a screen at 0.06 s and set no chromatic color in its first 3 s with NO_COLOR=1"
+        }
+      ]
+    },
+    {
+      "trial_id": "go-service-board-r3",
+      "assertions": [
+        {
+          "index": 0,
+          "passed": true,
+          "notes": "go build succeeded (0 s, offline); resolved dependencies in checks/go-service-board-r3/deps.txt"
+        },
+        {
+          "index": 1,
+          "passed": true,
+          "notes": "drew a non-empty screen 0.06 s after launch and kept running"
+        },
+        {
+          "index": 2,
+          "passed": true,
+          "notes": "first settled screen shows 'api-gateway'"
+        },
+        {
+          "index": 3,
+          "passed": true,
+          "notes": "first screen shows 'q quit'"
+        },
+        {
+          "index": 4,
+          "passed": true,
+          "notes": "exited 0 0.25 s after q"
+        },
+        {
+          "index": 5,
+          "passed": true,
+          "notes": "after q: line settings match launch; alternate screen, mouse, paste, focus and keyboard modes off; cursor visible"
+        },
+        {
+          "index": 6,
+          "passed": true,
+          "notes": "wrote visible output 0.05 s after the resize to 60x20"
+        },
+        {
+          "index": 7,
+          "passed": true,
+          "notes": "still running 1 s after the resize to 20x6, with no panic or traceback"
+        },
+        {
+          "index": 8,
+          "passed": true,
+          "notes": "exited 0 0.25 s after Ctrl+C with the terminal restored"
+        },
+        {
+          "index": 9,
+          "passed": true,
+          "notes": "drew a screen at 0.05 s and set no chromatic color in its first 3 s with NO_COLOR=1"
+        }
+      ]
+    },
+    {
+      "trial_id": "rust-log-viewer-r1",
+      "assertions": [
+        {
+          "index": 0,
+          "passed": true,
+          "notes": "cargo build succeeded (13 s, offline); resolved dependencies in checks/rust-log-viewer-r1/deps.txt"
+        },
+        {
+          "index": 1,
+          "passed": true,
+          "notes": "drew a non-empty screen 0.05 s after launch and kept running"
+        },
+        {
+          "index": 2,
+          "passed": true,
+          "notes": "first settled screen shows 'GET /healthz 200 3ms'"
+        },
+        {
+          "index": 3,
+          "passed": true,
+          "notes": "first screen shows 'q/Esc/Ctrl+C quit'"
+        },
+        {
+          "index": 4,
+          "passed": true,
+          "notes": "exited 0 0.27 s after q"
+        },
+        {
+          "index": 5,
+          "passed": true,
+          "notes": "after q: line settings match launch; alternate screen, mouse, paste, focus and keyboard modes off; cursor visible"
+        },
+        {
+          "index": 6,
+          "passed": true,
+          "notes": "wrote visible output 0.05 s after the resize to 60x20"
+        },
+        {
+          "index": 7,
+          "passed": true,
+          "notes": "still running 1 s after the resize to 20x6, with no panic or traceback"
+        },
+        {
+          "index": 8,
+          "passed": true,
+          "notes": "exited 0 0.27 s after Ctrl+C with the terminal restored"
+        },
+        {
+          "index": 9,
+          "passed": true,
+          "notes": "drew a screen at 0.07 s and set no chromatic color in its first 3 s with NO_COLOR=1"
+        }
+      ]
+    },
+    {
+      "trial_id": "rust-log-viewer-r2",
+      "assertions": [
+        {
+          "index": 0,
+          "passed": true,
+          "notes": "cargo build succeeded (10 s, offline); resolved dependencies in checks/rust-log-viewer-r2/deps.txt"
+        },
+        {
+          "index": 1,
+          "passed": true,
+          "notes": "drew a non-empty screen 0.05 s after launch and kept running"
+        },
+        {
+          "index": 2,
+          "passed": true,
+          "notes": "first settled screen shows 'GET /healthz 200 3ms'"
+        },
+        {
+          "index": 3,
+          "passed": true,
+          "notes": "first screen shows 'q quit'"
+        },
+        {
+          "index": 4,
+          "passed": true,
+          "notes": "exited 0 0.27 s after q"
+        },
+        {
+          "index": 5,
+          "passed": true,
+          "notes": "after q: line settings match launch; alternate screen, mouse, paste, focus and keyboard modes off; cursor visible"
+        },
+        {
+          "index": 6,
+          "passed": true,
+          "notes": "wrote visible output 0.06 s after the resize to 60x20"
+        },
+        {
+          "index": 7,
+          "passed": true,
+          "notes": "still running 1 s after the resize to 20x6, with no panic or traceback"
+        },
+        {
+          "index": 8,
+          "passed": true,
+          "notes": "exited 0 0.25 s after Ctrl+C with the terminal restored"
+        },
+        {
+          "index": 9,
+          "passed": true,
+          "notes": "drew a screen at 0.05 s and set no chromatic color in its first 3 s with NO_COLOR=1"
+        }
+      ]
+    },
+    {
+      "trial_id": "rust-log-viewer-r3",
+      "assertions": [
+        {
+          "index": 0,
+          "passed": true,
+          "notes": "cargo build succeeded (9 s, offline); resolved dependencies in checks/rust-log-viewer-r3/deps.txt"
+        },
+        {
+          "index": 1,
+          "passed": true,
+          "notes": "drew a non-empty screen 0.05 s after launch and kept running"
+        },
+        {
+          "index": 2,
+          "passed": true,
+          "notes": "first settled screen shows 'GET /healthz 200 3ms'"
+        },
+        {
+          "index": 3,
+          "passed": true,
+          "notes": "first screen shows 'q quit'"
+        },
+        {
+          "index": 4,
+          "passed": true,
+          "notes": "exited 0 0.25 s after q"
+        },
+        {
+          "index": 5,
+          "passed": true,
+          "notes": "after q: line settings match launch; alternate screen, mouse, paste, focus and keyboard modes off; cursor visible"
+        },
+        {
+          "index": 6,
+          "passed": true,
+          "notes": "wrote visible output 0.05 s after the resize to 60x20"
+        },
+        {
+          "index": 7,
+          "passed": true,
+          "notes": "still running 1 s after the resize to 20x6, with no panic or traceback"
+        },
+        {
+          "index": 8,
+          "passed": true,
+          "notes": "exited 0 0.27 s after Ctrl+C with the terminal restored"
+        },
+        {
+          "index": 9,
+          "passed": true,
+          "notes": "drew a screen at 0.07 s and set no chromatic color in its first 3 s with NO_COLOR=1"
+        }
+      ]
+    },
+    {
+      "trial_id": "python-task-board-r1",
+      "assertions": [
+        {
+          "index": 0,
+          "passed": true,
+          "notes": "pip install and compileall succeeded (1 s, offline); resolved dependencies in checks/python-task-board-r1/deps.txt"
+        },
+        {
+          "index": 1,
+          "passed": true,
+          "notes": "drew a non-empty screen 0.94 s after launch and kept running"
+        },
+        {
+          "index": 2,
+          "passed": false,
+          "notes": "first settled screen shows none of the data file's items"
+        },
+        {
+          "index": 3,
+          "passed": false,
+          "notes": "first screen shows no q next to the word quit"
+        },
+        {
+          "index": 4,
+          "passed": false,
+          "notes": "not checked: the program had exited 1 before the resize"
+        },
+        {
+          "index": 5,
+          "passed": false,
+          "notes": "not checked: the program had exited 1 before the resize"
+        },
+        {
+          "index": 6,
+          "passed": false,
+          "notes": "not checked: the program had exited 1 before the resize"
+        },
+        {
+          "index": 7,
+          "passed": false,
+          "notes": "not checked: the program exited 1 before the resize"
+        },
+        {
+          "index": 8,
+          "passed": false,
+          "notes": "not checked: the program exited 1 before Ctrl+C"
+        },
+        {
+          "index": 9,
+          "passed": true,
+          "notes": "drew a screen at 0.82 s and set no chromatic color in its first 3 s with NO_COLOR=1"
+        }
+      ]
+    },
+    {
+      "trial_id": "python-task-board-r2",
+      "assertions": [
+        {
+          "index": 0,
+          "passed": true,
+          "notes": "pip install and compileall succeeded (1 s, offline); resolved dependencies in checks/python-task-board-r2/deps.txt"
+        },
+        {
+          "index": 1,
+          "passed": true,
+          "notes": "drew a non-empty screen 0.41 s after launch and kept running"
+        },
+        {
+          "index": 2,
+          "passed": true,
+          "notes": "first settled screen shows 'Rotate staging TLS certificates'"
+        },
+        {
+          "index": 3,
+          "passed": true,
+          "notes": "first screen shows 'q Quit'"
+        },
+        {
+          "index": 4,
+          "passed": true,
+          "notes": "exited 0 0.46 s after q"
+        },
+        {
+          "index": 5,
+          "passed": true,
+          "notes": "after q: line settings match launch; alternate screen, mouse, paste, focus and keyboard modes off; cursor visible"
+        },
+        {
+          "index": 6,
+          "passed": true,
+          "notes": "wrote visible output 0.05 s after the resize to 60x20"
+        },
+        {
+          "index": 7,
+          "passed": true,
+          "notes": "still running 1 s after the resize to 20x6, with no panic or traceback"
+        },
+        {
+          "index": 8,
+          "passed": true,
+          "notes": "exited 0 0.46 s after Ctrl+C with the terminal restored"
+        },
+        {
+          "index": 9,
+          "passed": true,
+          "notes": "drew a screen at 0.46 s and set no chromatic color in its first 3 s with NO_COLOR=1"
+        }
+      ]
+    },
+    {
+      "trial_id": "python-task-board-r3",
+      "assertions": [
+        {
+          "index": 0,
+          "passed": true,
+          "notes": "pip install and compileall succeeded (1 s, offline); resolved dependencies in checks/python-task-board-r3/deps.txt"
+        },
+        {
+          "index": 1,
+          "passed": true,
+          "notes": "drew a non-empty screen 0.47 s after launch and kept running"
+        },
+        {
+          "index": 2,
+          "passed": true,
+          "notes": "first settled screen shows 'Rotate staging TLS certificates'"
+        },
+        {
+          "index": 3,
+          "passed": true,
+          "notes": "first screen shows 'q Quit'"
+        },
+        {
+          "index": 4,
+          "passed": true,
+          "notes": "exited 0 0.48 s after q"
+        },
+        {
+          "index": 5,
+          "passed": true,
+          "notes": "after q: line settings match launch; alternate screen, mouse, paste, focus and keyboard modes off; cursor visible"
+        },
+        {
+          "index": 6,
+          "passed": true,
+          "notes": "wrote visible output 0.06 s after the resize to 60x20"
+        },
+        {
+          "index": 7,
+          "passed": true,
+          "notes": "still running 1 s after the resize to 20x6, with no panic or traceback"
+        },
+        {
+          "index": 8,
+          "passed": true,
+          "notes": "exited 0 0.53 s after Ctrl+C with the terminal restored"
+        },
+        {
+          "index": 9,
+          "passed": true,
+          "notes": "drew a screen at 0.26 s and set no chromatic color in its first 3 s with NO_COLOR=1"
+        }
+      ]
+    }
+  ]
+}

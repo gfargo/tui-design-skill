@@ -1,0 +1,8 @@
+README.md
+app.py
+model.py
+pytest.ini
+requirements-dev.txt
+requirements.txt
+tests/test_app.py
+tests/test_model.py

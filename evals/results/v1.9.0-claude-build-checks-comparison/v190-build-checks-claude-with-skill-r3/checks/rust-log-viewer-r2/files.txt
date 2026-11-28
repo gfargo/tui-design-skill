@@ -1,0 +1,6 @@
+Cargo.toml
+src/app.rs
+src/logfile.rs
+src/main.rs
+src/tui.rs
+src/ui.rs

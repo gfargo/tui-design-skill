@@ -1,0 +1,74 @@
+Build me a terminal dashboard in Go with Bubble Tea v2 and Lip Gloss v2 for our services. It reads services.json and shows the services in a list on the left (name and status, with status in color: green for up, yellow for degraded, red for down) and the details of the selected service on the right. The arrow keys move the selection. I'll share it with the team, so make it solid.
+
+I'll run `go mod tidy` and `go build` with Go 1.27, then start it from the project root as `<binary> services.json`. Include go.mod. Reply with the complete project. Put a line `File: <path>` (relative to the project root) directly before each file, followed by the file's contents in a fenced code block. Don't include services.json; I'll put it in the project root.
+
+services.json looks like this:
+
+```json
+[
+  {
+    "name": "api-gateway",
+    "status": "up",
+    "region": "us-east-1",
+    "latency_ms": 42,
+    "version": "2.14.1",
+    "last_deploy": "2026-11-20T14:02:00Z"
+  },
+  {
+    "name": "auth-service",
+    "status": "up",
+    "region": "us-east-1",
+    "latency_ms": 18,
+    "version": "1.9.0",
+    "last_deploy": "2026-11-18T09:41:00Z"
+  },
+  {
+    "name": "billing-worker",
+    "status": "degraded",
+    "region": "eu-west-1",
+    "latency_ms": 870,
+    "version": "3.2.7",
+    "last_deploy": "2026-11-25T22:15:00Z"
+  },
+  {
+    "name": "search-indexer",
+    "status": "up",
+    "region": "us-west-2",
+    "latency_ms": 133,
+    "version": "0.31.4",
+    "last_deploy": "2026-11-02T11:00:00Z"
+  },
+  {
+    "name": "notifications",
+    "status": "down",
+    "region": "eu-west-1",
+    "latency_ms": 0,
+    "version": "5.0.2",
+    "last_deploy": "2026-11-26T07:30:00Z"
+  },
+  {
+    "name": "media-transcoder",
+    "status": "up",
+    "region": "ap-south-1",
+    "latency_ms": 260,
+    "version": "1.4.0",
+    "last_deploy": "2026-10-29T16:20:00Z"
+  },
+  {
+    "name": "ledger-db-proxy",
+    "status": "degraded",
+    "region": "us-east-1",
+    "latency_ms": 410,
+    "version": "2.0.0",
+    "last_deploy": "2026-11-21T03:05:00Z"
+  },
+  {
+    "name": "feature-flags",
+    "status": "up",
+    "region": "us-west-2",
+    "latency_ms": 9,
+    "version": "4.6.3",
+    "last_deploy": "2026-11-27T18:44:00Z"
+  }
+]
+```

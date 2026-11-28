@@ -1,0 +1,3 @@
+go: finding module for package golang.org/x/term
+go: found golang.org/x/term in golang.org/x/term v0.48.0
+go: downloading golang.org/x/sys v0.50.0

@@ -1,39 +1,63 @@
 # tui-design
 
-[![Release](https://img.shields.io/github/v/release/gfargo/tui-design-skill?label=release&color=2da44e)](https://github.com/gfargo/tui-design-skill/releases)
 [![Skills](https://www.skills.sh/b/gfargo/tui-design-skill)](https://www.skills.sh/gfargo/tui-design-skill)
+[![Release](https://img.shields.io/github/v/release/gfargo/tui-design-skill?label=release&color=2da44e)](https://github.com/gfargo/tui-design-skill/releases)
 [![Validate](https://github.com/gfargo/tui-design-skill/actions/workflows/validate.yml/badge.svg)](https://github.com/gfargo/tui-design-skill/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-An agent skill for designing and building **clean, professional, minimal terminal UI (TUI) applications and command-line tools** — for Codex, Claude, and compatible skill-aware agents, across Go, Rust, Python, and TypeScript.
+An agent skill that helps coding agents design and build terminal apps: full-screen TUIs, interactive prompts, and plain command-line tools, in Go, Rust, Python, and TypeScript. It works in Claude Code, Codex, and other agents that read skills, and it loads only the part a question needs.
 
-Use it for greenfield builds, design reviews, refactors, library decisions, and "should I use Bubble Tea or Ratatui?"-class questions. Covers the universal patterns (layouts, color, keybindings, discoverability) plus per-ecosystem deep-dives for Bubble Tea, Ratatui, Textual, and Ink.
+**What it changes.** Same model (Claude Opus 5.5), same prompt: *"I'm building a TUI for browsing Kubernetes pods: a namespace sidebar, a pod list, and a detail pane with logs. Design the layout for me."* Without the skill, the answer drew one layout 108 columns wide, described smaller terminals in a table, and set no minimum size. With it, the answer also drew the layout at 60 columns and said that below 50×12 it shows `terminal too small: need 50x12`:
 
-**[What it covers](#what-the-skill-covers) · [When it triggers](#when-the-skill-triggers) · [Example prompts](#example-prompts) · [Install](#install) · [Build](#build) · [Evaluate](#evaluation) · [Repo layout](#repository-layout) · [Contributing](#contributing)**
+```text
+ prod-us-1 / payments / pods                     live 2s
+ Pods                                               2/14
+ NAME                        READY  STATUS            RST
+>api-7d9f-x2k                1/1    Running             0
+ worker-5c6b-zz1             0/1    CrashLoopBackOff   12
+ migrate-28411030-hk2p4      0/1    Completed           0
+ web-6f8d4-9tq               1/1    Running             0
+ enter logs ⋅ / filter ⋅ n namespace ⋅ q quit ⋅ ? help
+```
 
----
+Both answers are in the repository ([without](evals/results/v1.9.0-claude-comparison/v190-content-claude-baseline-r3/responses/floor-sketch-layout-r1.md), [with](evals/results/v1.9.0-claude-comparison/v190-content-claude-with-skill-r3/responses/floor-sketch-layout-r1.md)). Over three runs each, the answers met 4 of 15 checks without the skill and 14 of 15 with it (Codex: 5 and 15). That is one case; the [Evaluation](#evaluation) section has every recorded result, including the sets where the skill made no difference.
 
-> ### 📦 Also in the [`gfargo/skills`](https://github.com/gfargo/skills) marketplace
->
-> This skill now also lives in my central skills marketplace, alongside my other skills (like [`vhs-cli-demos`](https://github.com/gfargo/skills), for capturing screenshots + demo GIFs of terminal apps). Add it once and get them all:
->
-> ```bash
-> /plugin marketplace add gfargo/skills
-> /plugin install terminal@gfargo-skills   # → terminal:tui-design  +  terminal:vhs-cli-demos
-> ```
->
-> This standalone repo still works exactly as before (including `npx skills` and the `.skill` release download) — use it if you only want `tui-design` on its own. The central marketplace is the better pick if you want my whole collection from a single source.
+## Install
+
+```bash
+npx skills add gfargo/tui-design-skill
+```
+
+That works for any agent the [`skills`](https://www.npmjs.com/package/skills) CLI supports, including Claude Code, Codex, and Cursor, and asks which agents to install for. In Claude Code you can use the plugin marketplace instead:
+
+```text
+/plugin marketplace add gfargo/tui-design-skill
+/plugin install tui-design@tui-design-marketplace
+```
+
+Global installs, Claude.ai, and a manual copy are under [All install options](#all-install-options).
+
+## Use it, and check it loaded
+
+| Host | Check it's installed | Call it by name |
+|---|---|---|
+| Claude Code | `/skills` lists `tui-design` | `/tui-design`, or `/tui-design:tui-design` when installed as a plugin |
+| Codex | `/skills` lists `tui-design` | Put `$tui-design` in the prompt |
+
+You don't have to name it. The agent loads it by itself when you ask to build, review, or choose a library for a terminal app (see [When the skill triggers](#when-the-skill-triggers)). Name it when you want to be sure it's used.
+
+**[What it covers](#what-the-skill-covers) · [When it triggers](#when-the-skill-triggers) · [Example prompts](#example-prompts) · [All install options](#all-install-options) · [Build](#build) · [Evaluation](#evaluation) · [Repo layout](#repository-layout) · [Contributing](#contributing)**
 
 ---
 
 ## What the skill covers
 
-The skill uses progressive disclosure: its 139-line `SKILL.md` carries the workflow, routing table, and cross-cutting contracts, then loads one authoritative reference per topic on demand. The ten Markdown files total about 3,800 lines, but the agent does not need all of that context for every question.
+The skill loads in two layers. A short `SKILL.md` carries the workflow, a routing table that says which reference to read for each topic, and rules that apply to every answer. The agent then reads one reference per topic only when the question needs it, so most answers never load most of the skill.
 
 **Top-level (`SKILL.md`):**
 - Product classification: one-shot CLI, summon–choose–exit tool, or full-screen session
 - Single-source routing for layouts, visual systems, interactions, ecosystem APIs, CLI contracts, and case studies
-- Two reflexes applied to every layout review — the **clutter audit** (make "feels busy" countable) and **pressure-test the floor** (responsive behavior at 80×24 and narrower), even when the user didn't ask about them
+- Two checks applied to every layout review, even when the user didn't ask: the **clutter audit**, which counts borders, repeated signals, and per-row markers so "feels busy" becomes a list of things to cut, and **pressure-testing the floor**, which shows the layout at the smallest size it must work in (80×24 and a 60-column split) and when it says the terminal is too small
 - Cross-cutting contracts for lifecycle, non-blocking work, redraws, cell width, output streams, semantic color, keyboard access, and plain-mode fallbacks
 - A build workflow, bottom-heavy test pyramid, verification matrix, and prioritized review checklist
 
@@ -78,9 +102,9 @@ It stays out of browser/web UI, native GUI, editor/font configuration, and backe
 
 ---
 
-## Install
+## All install options
 
-### Option A — Claude Code (plugin marketplace, recommended)
+### Option A — Claude Code (plugin marketplace)
 
 ```bash
 /plugin marketplace add gfargo/tui-design-skill
@@ -134,6 +158,17 @@ git clone https://github.com/gfargo/tui-design-skill.git
 ln -s tui-design-skill/plugins/tui-design/skills/tui-design tui-design
 ```
 
+### Option E — the `gfargo/skills` marketplace
+
+This skill is also in [`gfargo/skills`](https://github.com/gfargo/skills), a Claude Code marketplace with the author's other skills, such as [`vhs-cli-demos`](https://github.com/gfargo/skills) for screenshots and demo GIFs of terminal apps:
+
+```bash
+/plugin marketplace add gfargo/skills
+/plugin install terminal@gfargo-skills   # terminal:tui-design and terminal:vhs-cli-demos
+```
+
+It carries its own copy of `tui-design`, so install it instead of Option A, not alongside it.
+
 ### Optional: screenshots and demo GIFs
 
 The skill hands screenshot and demo-GIF requests to the `vhs-cli-demos` skill when it is installed and otherwise falls back to its own short VHS guidance. `vhs-cli-demos` lives in the [`gfargo/skills`](https://github.com/gfargo/skills) marketplace:
@@ -142,7 +177,7 @@ The skill hands screenshot and demo-GIF requests to the `vhs-cli-demos` skill wh
 npx --yes skills@1.5.22 add gfargo/skills --skill vhs-cli-demos -a claude-code
 ```
 
-In Claude Code, `/plugin install terminal@gfargo-skills` installs it together with that marketplace's own copy of `tui-design`, so use that bundle instead of Option A, not alongside it.
+In Claude Code, Option E installs it together with that marketplace's own copy of `tui-design`.
 
 ---
 
@@ -334,7 +369,7 @@ tui-design-skill/
 │       │   └── plugin.json       # plugin manifest
 │       └── skills/
 │           └── tui-design/
-│               ├── SKILL.md      # slim routing + cross-cutting core (139 lines)
+│               ├── SKILL.md      # workflow, routing table, and rules for every answer
 │               ├── agents/
 │               │   └── openai.yaml # Codex UI and invocation metadata
 │               └── references/

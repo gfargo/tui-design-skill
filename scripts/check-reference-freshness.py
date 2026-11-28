@@ -5,7 +5,9 @@ Reads the explicit inventory in scripts/reference-inventory.json and, for each
 entry, either compares a pinned framework version against that framework's
 primary package registry ("pinned_version"), compares declared engine or
 peer ranges in a package's latest manifest ("engine_floor"), or checks that a
-cited source link still resolves ("source_link"). This script never edits skill content or
+cited source link still resolves ("source_link"). With --all-links it also checks
+every other http(s) URL in the skill's Markdown files; those results are listed
+separately and never change the exit status. This script never edits skill content or
 the inventory; it only reports what a human should review. Network or parse
 failures are reported as "unknown", not "stale"/"broken", so a transient
 outage or a scraper-hostile 403 does not fail CI on its own.
@@ -24,6 +26,10 @@ from typing import Any, Optional
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_INVENTORY = REPO_ROOT / "scripts/reference-inventory.json"
+DEFAULT_LINKS_ROOT = REPO_ROOT / "plugins/tui-design/skills/tui-design"
+URL_RE = re.compile(r"https?://[^\s)\]>\"'`<]+")
+# Placeholder hosts in examples (RFC 2606 names and localhost) are not links to check.
+PLACEHOLDER_HOST_RE = re.compile(r"^https?://(?:[^/]*\.)?(?:example\.(?:com|org|net)|localhost)(?:[:/]|$)")
 USER_AGENT = "tui-design-skill-reference-freshness-audit (+https://github.com/gfargo/tui-design-skill)"
 GITHUB_BLOB_RE = re.compile(r"^https://github\.com/([^/]+)/([^/]+)/blob/([^/]+)/(.+)$")
 VERSION_RE = re.compile(r"(\d+)(?:\.(\d+))?(?:\.(\d+))?")
@@ -238,6 +244,37 @@ def run_audit(references: list[dict[str, Any]], timeout: float) -> list[dict[str
     return results
 
 
+def extract_unlisted_links(root: Path, references: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Every http(s) URL in root's Markdown files that the inventory does not already list."""
+    listed = {entry.get("url") for entry in references if entry.get("kind") == "source_link"}
+    found: dict[str, str] = {}
+    for path in sorted(root.rglob("*.md")):
+        for match in URL_RE.finditer(path.read_text()):
+            url = match.group(0).rstrip(".,;:")
+            if url not in listed and url not in found and not PLACEHOLDER_HOST_RE.match(url):
+                found[url] = path.relative_to(root).as_posix()
+    return [{"id": url, "kind": "unlisted_link", "file": file, "url": url} for url, file in found.items()]
+
+
+def run_unlisted(links: list[dict[str, Any]], timeout: float) -> list[dict[str, Any]]:
+    results = []
+    for entry in links:
+        status, detail = evaluate_source_link(entry, timeout)
+        results.append({**entry, "status": status, "detail": detail})
+    return results
+
+
+def render_unlisted(results: list[dict[str, Any]]) -> str:
+    flagged = [result for result in results if result["status"] != "ok"]
+    lines = [
+        "",
+        f"Unlisted links: {len(results)} checked; {len(flagged)} not OK (informational; never fails the audit).",
+    ]
+    for result in flagged:
+        lines.append(f"  - [{result['status']}] {result['url']} ({result['file']}): {result['detail']}")
+    return "\n".join(lines)
+
+
 def render_report(results: list[dict[str, Any]]) -> str:
     lines: list[str] = []
     by_framework: dict[str, list[dict[str, Any]]] = {}
@@ -269,6 +306,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--inventory", default=str(DEFAULT_INVENTORY), help="path to reference-inventory.json")
     parser.add_argument("--output", help="optional path to write the full JSON report")
     parser.add_argument("--timeout", type=float, default=15.0, help="per-request network timeout in seconds")
+    parser.add_argument(
+        "--all-links",
+        action="store_true",
+        help="also check every http(s) URL in the skill's Markdown that the inventory does not list (informational)",
+    )
+    parser.add_argument("--links-root", default=str(DEFAULT_LINKS_ROOT), help="directory scanned by --all-links")
     return parser
 
 
@@ -283,10 +326,13 @@ def main(argv: Optional[list[str]] = None) -> int:
     except AuditError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
+    unlisted = run_unlisted(extract_unlisted_links(Path(args.links_root), references), args.timeout) if args.all_links else []
 
     print(render_report(results))
+    if args.all_links:
+        print(render_unlisted(unlisted))
     if args.output:
-        Path(args.output).write_text(json.dumps(results, indent=2, ensure_ascii=False) + "\n")
+        Path(args.output).write_text(json.dumps(results + unlisted, indent=2, ensure_ascii=False) + "\n")
 
     return 1 if any(result["status"] in REVIEW_STATUSES for result in results) else 0
 

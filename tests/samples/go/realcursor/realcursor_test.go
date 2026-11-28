@@ -14,13 +14,14 @@ func TestViewPlacesTheRealCursorAtTheCaret(t *testing.T) {
 	}
 }
 
-// Documents a v2.2.1 limitation the reference warns about: textinput counts
-// runes, not cells, so each wide rune leaves the real cursor one cell short.
-func TestTextinputCursorCountsRunesNotCells(t *testing.T) {
+// From Bubbles v2.2.2 textinput measures display width, so the real cursor
+// lands after wide runes as returned, which is what the reference says.
+// Through v2.2.1 it counted runes and sat at 2+3.
+func TestTextinputCursorCountsCellsForWideRunes(t *testing.T) {
 	m := newModel()
 	m.input.SetValue("日本語")
-	if c := m.View().Cursor; c.X != 2+3 { // the caret really sits at 2+6
-		t.Fatalf("cursor X = %d; if textinput now counts cells (want 8), drop the warning from the reference", c.X)
+	if c := m.View().Cursor; c.X != 2+6 { // "> " prompt + three 2-cell runes
+		t.Fatalf("cursor X = %d, want 8; if this is 5, textinput counts runes again and the reference needs its warning back", c.X)
 	}
 }
 

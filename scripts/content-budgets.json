@@ -1,0 +1,16 @@
+{
+  "$comment": "Maximum size in bytes of each packaged skill file, about 5% above its size when the budget was set (checked by scripts/check_content.py). Growth past a budget needs a deliberate bump in the same PR, ideally with a trim elsewhere. Bytes, not lines, because some lines run past 1,000 characters.",
+  "budgets": {
+    "SKILL.md": 13500,
+    "agents/openai.yaml": 500,
+    "references/cli-basics.md": 42000,
+    "references/ecosystem-go.md": 40000,
+    "references/ecosystem-python.md": 29500,
+    "references/ecosystem-rust.md": 34000,
+    "references/ecosystem-typescript.md": 31000,
+    "references/exemplar-apps.md": 19500,
+    "references/interaction-patterns.md": 34000,
+    "references/terminal-protocols.md": 17000,
+    "references/visual-patterns.md": 56000
+  }
+}

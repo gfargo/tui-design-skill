@@ -3,6 +3,7 @@
 Concrete case studies for design questions ("how should I lay out my dashboard?", "what makes lazygit feel so good?"). Each entry has four parts: **Layout** (the shape), **Copy this** (specific features worth stealing), **Lesson** (what transfers), and **Cite when** (the question that should send you here). Point at the app so the user can study its source. The abstract rules live in `visual-patterns.md`, `interaction-patterns.md`, and `cli-basics.md`; this file is the case-study companion and owns only app-specific facts.
 
 **Contents:**
+- Summary: [App → lesson → when to cite](#app--lesson--when-to-cite)
 - Git and Docker: [lazygit (with gitui and lazydocker)](#lazygit-go-gocui)
 - Kubernetes: [k9s](#k9s-go-tview)
 - Monitors: [btop (with bottom)](#btop-c-with-bottom) · [htop](#htop-c-ncurses)

@@ -5,7 +5,7 @@ name: Reference freshness audit
 # or gone dead. With --all-links it also lists any other external link in the
 # skill that no longer resolves, without failing on it. It never edits
 # content. The maintenance contract is in scripts/reference-inventory.json
-# and README.md → Reference freshness.
+# and CONTRIBUTING.md → Reference freshness.
 
 on:
   workflow_dispatch:
@@ -28,7 +28,7 @@ jobs:
         id: audit
         run: |
           set +e
-          python3 scripts/check-reference-freshness.py --all-links --output reference-freshness-report.json \
+          make --no-print-directory freshness FRESHNESS_ARGS="--output reference-freshness-report.json" \
             > reference-freshness-report.txt
           echo "exit_code=$?" >> "$GITHUB_OUTPUT"
           set -e

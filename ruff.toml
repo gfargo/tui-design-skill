@@ -1,0 +1,9 @@
+# Lint for the repository's Python scripts and tests (`make lint`). CI pins
+# ruff 0.17.6 (.github/workflows/validate.yml); older ruff can't read [lint].
+# Python 3.9 is the supported floor, so keep syntax rewrites off; the rule set
+# is pyflakes plus the E4/E7/E9 errors, which catch real bugs without churn.
+required-version = ">=0.6"
+target-version = "py39"
+
+[lint]
+select = ["E4", "E7", "E9", "F"]

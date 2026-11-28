@@ -46,7 +46,7 @@ Global installs, Claude.ai, and a manual copy are under [All install options](#a
 
 You don't have to name it. The agent loads it by itself when you ask to build, review, or choose a library for a terminal app (see [When the skill triggers](#when-the-skill-triggers)). Name it when you want to be sure it's used.
 
-**[What it covers](#what-the-skill-covers) · [When it triggers](#when-the-skill-triggers) · [Example prompts](#example-prompts) · [All install options](#all-install-options) · [Build](#build) · [Evaluation](#evaluation) · [Repo layout](#repository-layout) · [Contributing](#contributing)**
+**[What it covers](#what-the-skill-covers) · [When it triggers](#when-the-skill-triggers) · [Example prompts](#example-prompts) · [All install options](#all-install-options) · [Evaluation](#evaluation) · [Contributing](CONTRIBUTING.md)**
 
 ---
 
@@ -149,7 +149,7 @@ Every install was byte-identical to `plugins/tui-design/skills/tui-design` on `m
 
 ### Option C — Claude.ai (upload the .skill file)
 
-1. Download the latest [`tui-design.skill`](https://github.com/gfargo/tui-design-skill/releases/latest) from Releases (or build it yourself — see *Build* below).
+1. Download the latest [`tui-design.skill`](https://github.com/gfargo/tui-design-skill/releases/latest) from Releases (or build it yourself; see [`CONTRIBUTING.md`](CONTRIBUTING.md) → *Build*).
 2. In Claude.ai, go to **Settings → Customize → Skills → Upload skill** and select the file.
 3. Toggle the skill on.
 
@@ -198,76 +198,9 @@ In Claude Code, Option E installs it together with that marketplace's own copy o
 
 ---
 
-## Build
-
-Every published release automatically gets a `tui-design.skill` asset attached by CI (see `.github/workflows/release.yml`), so the [latest release](https://github.com/gfargo/tui-design-skill/releases/latest) is the easiest source.
-
-To build it yourself instead:
-
-```bash
-git clone https://github.com/gfargo/tui-design-skill.git
-cd tui-design-skill
-./scripts/package-skill.sh        # writes dist/tui-design.skill
-```
-
-The output is `dist/tui-design.skill`—a deterministic zip containing the exact `tui-design/` allowlist in `scripts/skill-files.txt` (`SKILL.md`, `agents/openai.yaml`, and nine references), which the packager, the validator, and the packaging tests all read, ready to install in a compatible agent. Packaging rejects symlinks, generated files, caches, and undeclared resources. It requires Bash, `zip`, `unzip`, and the common GNU/BSD forms of `find`, `cp`, `chmod`, `touch`, and `mktemp`. Run `./scripts/validate-release.sh` to validate manifests, Codex metadata, the core-size and duplication budgets, Markdown structure, sample markers, eval JSON and harness tests, archive integrity, and repeatable output. It also runs `scripts/check_content.py`, which checks that every `#anchor` link resolves and every `##` heading is in its file's Contents block, that each packaged file stays within its byte budget in `scripts/content-budgets.json`, that the reference inventory matches the text it describes, that the sample harness pins agree with the inventory, and that the changelog links and README carry no stale literals; that validator also requires Python 3.9 or newer, and CI runs it on Python 3.9 and 3.14.
-
-### Code-sample checks
-
-CI compiles and tests the pasteable samples in the references against pinned framework versions (`.github/workflows/samples.yml`), so they cannot drift from real APIs. A fence opts in with a `check=<harness>/<name>` word after its language, such as ```` ```go check=go/counter ````; short illustrative fragments stay unmarked.
-
-Each harness in `tests/samples/` (`go`, `rust`, `python`, `typescript`) is a small project pinned by its lockfile. Its `*.tmpl` files hold the wrapper code a sample needs (imports, `main`, stub types, tests) and a placeholder line such as `<<sample go/counter>>` where the sample goes. A placeholder can take `from="…"`, `until="…"`, and `drop="…"` line prefixes to use part of a sample, for example to place a fence's declarations at package level and its trailing `case` fragment inside a wrapper `switch`. `./scripts/check-samples.py verify`, which `validate-release.sh` runs, fails when a marked sample has no template or a template names a missing sample.
-
-To mark a sample, add `check=<harness>/<name>` to its fence, put `<<sample <harness>/<name>>>` in a `.tmpl` file of that harness with any wrapper it needs, and run the checks. Each harness needs its own toolchain: Go 1.26+, Cargo, Node 22+, and a Python with the harness requirements installed:
-
-```bash
-python3 -m venv tests/samples/.build/venv
-tests/samples/.build/venv/bin/pip install -r tests/samples/python/requirements.txt
-```
-
-```bash
-PYTHON=tests/samples/.build/venv/bin/python ./scripts/check-samples.sh
-```
-
-Pass harness names (`./scripts/check-samples.sh rust typescript`) to check a subset. Rendered projects land in the gitignored `tests/samples/.build/`; compile errors point at the rendered file, and the render step prints which reference line each sample came from. Keep the harness pins in step with `scripts/reference-inventory.json`.
-
 ## Evaluation
 
-The committed eval sets contain prompts and assertion rubrics. `scripts/eval_harness.py` turns them into auditable runs while staying provider-neutral: the runner command reads a prompt from stdin and writes one response to stdout, and it is invoked directly without a shell.
-
-```bash
-# Run the same set without skill injection.
-python3 scripts/eval_harness.py run \
-  --eval-set evals/v151-correction-evals.json \
-  --condition baseline --provider "provider-name" --model "exact-model-id" \
-  --runner-version "runner 1.2.3" --repeat 2 \
-  -- path/to/model-runner --its-arguments
-
-# Run it with a clean-context instruction pointing at this skill.
-python3 scripts/eval_harness.py run \
-  --eval-set evals/v151-correction-evals.json \
-  --condition with-skill --provider "provider-name" --model "exact-model-id" \
-  --runner-version "runner 1.2.3" --temperature 0 --repeat 2 \
-  -- path/to/model-runner --its-arguments
-```
-
-Each schema-v3-or-later `run.json` declares a machine-readable schema URI and records the caller-supplied exact provider/model identifiers, runner version, exposed seed and temperature, system-prompt status or hash, repetitions, runner executable name and argv hash, git commit and dirty state, host metadata, eval-set and skill hashes, prompt and response hashes, timings, exit codes, and raw artifact paths. Use `--system-prompt-file` to record only a known prompt's SHA-256 and byte length, `--no-system-prompt` when there truly is none, or neither when the runner does not expose it. Exact runner arguments are private by default; add `--record-runner-argv` only when they contain no credentials or signed URLs and the evidence needs full command reproduction. Generated work stays under ignored `evals/runs/`; copy only reviewed evidence intended for the repository into `evals/results/`. Keep credentials in the runner's environment.
-
-Grades are a separate schema-v3-or-later JSON artifact with a grader kind, name, prompt version and SHA-256, plus one ordered boolean result per rubric assertion and trial. Schema v4 also machine-links that digest to the grading-prompt file inside the evidence bundle. Model graders record provider, model, runner version, and generation metadata. The scoring command reconstructs the complete expected trial set from the eval source and rejects missing trials or assertions before calculating aggregate and per-case pass rates. Summary validation requires the grades and recomputes every aggregate rather than trusting recorded totals:
-
-```bash
-python3 scripts/eval_harness.py score \
-  --run evals/runs/RUN_ID/run.json \
-  --grades evals/runs/RUN_ID/grades.json
-
-python3 scripts/eval_harness.py validate \
-  --run evals/runs/RUN_ID/run.json \
-  --grades evals/runs/RUN_ID/grades.json \
-  --summary evals/runs/RUN_ID/summary.json \
-  --require-completed
-```
-
-Use `--prepare-only` when the model interface cannot be called as a command; it still generates the exact baseline or with-skill prompts and records the intended provider and model. The validator continues to accept schema-v2 artifacts. Evidence is portable: schema-v5 runs record the absolute skill path their with-skill prompts embedded as `skill_invocation_path`, so any checkout can reconstruct and verify them, and older with-skill bundles take that path through `--recorded-skill-path`. When eval or skill inputs have changed since a run, point `--source-root` at a clean checkout of the commit recorded in its `run.json`; `./scripts/validate-evidence.sh` does that for every committed bundle and runs in CI. See [`evals/README.md`](evals/README.md), `python3 scripts/eval_harness.py --help`, and the integration tests for the complete artifact contract.
+Every result below is a committed evidence bundle under [`evals/results/`](evals/results/). To run or validate the harness yourself, see [`evals/README.md`](evals/README.md) → *Running the harness*.
 
 The reviewed v1.6.1 evidence under `evals/results/v1.6.1-forward-test/` is a complete single-snapshot run of all seven correction cases: 25/25 assertions with exact provider, model, runner, source commit, skill hash, raw outputs, grades, and summary recorded.
 
@@ -334,113 +267,6 @@ A third phase of #79 grades three build tasks (a Bubble Tea v2 service board, a 
 
 The skill showed no net effect here. On both hosts it fixed every repeated baseline failure: a quit key missing from the first screen in Go and Rust, and Textual's default of not quitting on Ctrl+C. But one with-skill Textual answer per host crashed at startup because it named a flag `_ready`, which overwrites a method Textual calls. Every answer built, and none set a chromatic color under `NO_COLOR`. The reports in [`evals/results/v1.9.0-claude-build-checks-comparison/`](evals/results/v1.9.0-claude-build-checks-comparison/comparison.md) and [`evals/results/v1.9.0-codex-build-checks-comparison/`](evals/results/v1.9.0-codex-build-checks-comparison/comparison.md) give each failure and the limitations.
 
-## Reference freshness
-
-The framework references (`plugins/tui-design/skills/tui-design/references/ecosystem-*.md`) carry version-sensitive guidance for Bubble Tea, Ratatui, Textual, and Ink — pinned "current version" claims and tag-pinned source-code citations that can age even though the surrounding design guidance stays correct. `scripts/reference-inventory.json` is the explicit, hand-maintained list of those claims and links; `scripts/check-reference-freshness.py` audits it:
-
-```bash
-python3 scripts/check-reference-freshness.py
-```
-
-For each `pinned_version` entry it compares the pinned version against that framework's primary package registry (Go module proxy, crates.io, PyPI, or npm) at the claim's stated precision (major/minor/patch). For each `engine_floor` entry it reads declared fields such as `engines.node` or `peerDependencies.react` from the package's latest npm manifest and flags any change, so a raised runtime floor shows up for review. For each `source_link` entry it checks that the citation still resolves, rewriting `github.com/.../blob/...` URLs to `raw.githubusercontent.com` first since GitHub's web frontend can 403 well-behaved automated requests regardless of whether the file exists. Network failures and ambiguous statuses (redirects that don't resolve, non-404/410 error codes) are reported as **unknown**, never as a hard failure — a transient outage or a scraper-hostile block is not evidence that a reference is actually stale or broken, and treating it as such would train reviewers to ignore the audit. Only **stale** (registry has moved past the pinned precision) or **broken** (a confirmed 404/410) findings fail the run.
-
-With `--all-links`, which the weekly workflow passes, it also checks every other external link in the skill and lists the ones that don't resolve without failing on them.
-
-Every `pinned_version` and `engine_floor` entry carries an `anchor`, the exact text it vouches for, and every `source_link` URL must appear in its file unless the entry says `"cited": false` (a source used to verify a claim but not linked from the text). `scripts/check_content.py` enforces both offline, so a reference edit that drops or rewords a tracked claim fails validation until the inventory is updated with it.
-
-The audit never edits `reference-inventory.json` or any reference content — it only reports what a human should review. `.github/workflows/reference-freshness.yml` runs it weekly and on demand (`workflow_dispatch`), posting the full report to the job summary and failing the job when something needs review. Update `reference-inventory.json` by hand when a reference's pinned version, citation URL, or precision changes; add an entry when new version-sensitive guidance is introduced. An audit failure is a prompt to review the cited claim and update the prose if it's actually wrong — not an instruction to bump the pinned number without checking the framework's current behavior still matches what's written.
-
----
-
-## Repository layout
-
-```
-tui-design-skill/
-├── AGENTS.md                      # repository and release-note conventions
-├── .claude-plugin/
-│   └── marketplace.json          # plugin marketplace catalog
-├── .github/
-│   └── workflows/
-│       ├── release.yml               # validates + attaches the tagged .skill release asset
-│       ├── validate.yml              # validates pull requests and main
-│       ├── samples.yml               # builds and tests marked reference code samples
-│       └── reference-freshness.yml   # weekly + on-demand framework-reference audit
-├── scripts/
-│   ├── eval_harness.py           # records, scores, and validates model eval runs
-│   ├── runners/                  # isolated Claude Code and Codex runners, the blind grader, and the trigger probe
-│   ├── check-reference-freshness.py # audits pinned framework versions and source links
-│   ├── reference-inventory.json  # explicit list of version-sensitive references to audit
-│   ├── package-skill.sh          # deterministically builds dist/tui-design.skill
-│   ├── skill-files.txt           # the packaged file allowlist (one source of truth)
-│   ├── validate-release.sh       # checks metadata, content, eval JSON, and package output
-│   ├── check-samples.py          # extracts marked code samples into their harnesses
-│   ├── check-samples.sh          # builds and tests the rendered sample harnesses
-│   └── validate-evidence.sh      # revalidates committed eval evidence from any checkout
-├── tests/
-│   ├── test_eval_harness.py      # runner/scoring/integrity integration tests
-│   ├── test_reference_freshness.py # freshness-audit unit/CLI tests (offline fixture server)
-│   ├── test_check_samples.py     # sample-extraction unit tests
-│   ├── samples/                  # Go, Rust, Python, and TypeScript sample harnesses
-│   ├── test_packaging.py         # exact package-contract regression tests
-│   ├── test_validate_release.py  # release-validator negative tests
-│   └── test_validate_evidence.py # evidence-revalidation fixture tests
-├── plugins/
-│   └── tui-design/
-│       ├── .claude-plugin/
-│       │   └── plugin.json       # plugin manifest
-│       └── skills/
-│           └── tui-design/
-│               ├── SKILL.md      # workflow, routing table, and rules for every answer
-│               ├── agents/
-│               │   └── openai.yaml # Codex UI and invocation metadata
-│               └── references/
-│                   ├── ecosystem-go.md
-│                   ├── ecosystem-rust.md
-│                   ├── ecosystem-python.md
-│                   ├── ecosystem-typescript.md
-│                   ├── cli-basics.md
-│                   ├── visual-patterns.md
-│                   ├── interaction-patterns.md
-│                   ├── terminal-protocols.md
-│                   └── exemplar-apps.md
-├── evals/                        # versioned prompt/assertion sets and curated results
-│   ├── README.md                 # evidence, privacy, and schema contract
-│   ├── schema/v3/ … schema/v6/   # versioned run, grade, and summary JSON Schemas
-│   ├── grading/                  # versioned grading prompts for model graders
-│   ├── evals.json
-│   ├── build-evals.json
-│   ├── build-checks-evals.json # build tasks graded by building and running them
-│   ├── tier2-content-evals.json
-│   ├── tier3-content-evals.json
-│   ├── v151-correction-evals.json
-│   ├── v160-structural-evals.json
-│   ├── v161-correction-evals.json
-│   ├── v170-lifecycle-evals.json
-│   ├── v171-correction-evals.json
-│   ├── v173-correction-evals.json
-│   ├── v174-correction-evals.json
-│   ├── v180-accessibility-evals.json
-│   ├── v180-l10n-environments-evals.json
-│   ├── v180-terminal-modes-evals.json
-│   ├── v180-trigger-evals.json
-│   ├── v182-correction-evals.json
-│   ├── v190-content-evals.json
-│   ├── v190-interaction-evals.json
-│   ├── v190-cli-evals.json
-│   ├── v190-ecosystem-evals.json
-│   ├── v190-routing-evals.json
-│   ├── design-outcomes-evals.json
-│   ├── trigger-evals.json
-│   ├── retired/                  # saturated cases kept as regression checks
-│   └── results/                  # reviewed, committed run evidence
-├── CHANGELOG.md
-├── README.md
-├── LICENSE
-└── .gitignore
-```
-
-The nesting (`plugins/tui-design/skills/tui-design/`) is the Claude Code plugin format used by the marketplace. The optional `agents/openai.yaml` follows OpenAI's skill metadata format so Codex can present and invoke the same skill cleanly.
-
 ---
 
 ## License
@@ -449,14 +275,7 @@ The nesting (`plugins/tui-design/skills/tui-design/`) is the Claude Code plugin 
 
 ## Contributing
 
-Issues and pull requests welcome. Particularly useful contributions:
-
-- **Fixes to ecosystem references** when libraries change (a new Bubble Tea or Lipgloss major, Ratatui adds new widgets, Textual ships new APIs)
-- **New exemplar apps** worth studying with concrete lessons
-- **Clarifications** where the skill's advice produced unexpected results in real use
-- **Translations** of the skill into other languages
-
-When opening a PR that changes skill behavior, follow the [`evals/README.md`](evals/README.md) evidence contract and include the eval set, exact provider/model/runner metadata, exposed generation settings, repetitions, grading provenance, and validated summary. Do not claim an improvement from prompts and assertions alone.
+Issues and pull requests are welcome. [`CONTRIBUTING.md`](CONTRIBUTING.md) covers the checks (`make check` runs what CI runs), the code-sample harnesses, reference freshness, and the repository layout, and [`evals/README.md`](evals/README.md) covers recording evidence for a behavior change.
 
 ## Acknowledgements
 

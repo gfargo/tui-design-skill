@@ -32,7 +32,7 @@ jobs:
         with:
           go-version-file: tests/samples/go/go.mod
           cache-dependency-path: tests/samples/go/go.sum
-      - run: ./scripts/check-samples.sh go
+      - run: make samples HARNESS=go
 
   rust:
     runs-on: ubuntu-latest
@@ -51,7 +51,7 @@ jobs:
             ~/.cargo/git/db
             tests/samples/.build/.cargo-target
           key: samples-rust-1.93.1-${{ runner.os }}-${{ hashFiles('tests/samples/rust/Cargo.lock') }}
-      - run: ./scripts/check-samples.sh rust
+      - run: make samples HARNESS=rust
 
   python:
     runs-on: ubuntu-latest
@@ -64,7 +64,7 @@ jobs:
           cache: pip
           cache-dependency-path: tests/samples/python/requirements.txt
       - run: python -m pip install -r tests/samples/python/requirements.txt
-      - run: ./scripts/check-samples.sh python
+      - run: make samples HARNESS=python
 
   typescript:
     runs-on: ubuntu-latest
@@ -76,4 +76,4 @@ jobs:
           node-version: 22.20.0
           cache: npm
           cache-dependency-path: tests/samples/typescript/package-lock.json
-      - run: ./scripts/check-samples.sh typescript
+      - run: make samples HARNESS=typescript

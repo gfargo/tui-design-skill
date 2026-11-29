@@ -4,6 +4,10 @@ All notable changes to the `tui-design` skill are documented here. The format is
 
 ## [Unreleased]
 
+## [1.10.1] — 2026-11-29
+
+Maintenance patch for the 1.10 line: the Go reference re-verified against Bubble Tea v2.2.0, install paths checked for each agent, and content checks that keep the skill's text, version pins, and sample harnesses in agreement.
+
 ### Changed
 - **Install paths verified ([#99](https://github.com/gfargo/tui-design-skill/issues/99)):** the README's install options now pin `skills@1.9.1` (from 1.5.22) and list where each agent's copy lands for Claude Code, Codex, Gemini CLI, Cursor, GitHub Copilot, OpenCode, and Windsurf, at project and user scope, all installed and checked on 2026-11-28. Claude Code, Codex, and Gemini CLI were shown to load the installed copy. Paths that weren't run (`gh skill`, the git-URL form of `gemini skills install`, `agent-add`, the Claude.ai upload) are listed as not verified. The `skills` pin is in `scripts/reference-inventory.json`, so the weekly audit flags the next minor release.
 - **README first screen ([#98](https://github.com/gfargo/tui-design-skill/issues/98)):** the README now opens with what the skill is, a before/after excerpt from a recorded run (a 60-column layout and a too-small state that the baseline answer lacked), a one-line install, and how to call the skill by name and confirm it loaded in Claude Code and Codex. The `gfargo/skills` callout moved below Install as Option E, the clutter audit and the floor are defined where they first appear, and the hard-coded `SKILL.md` and reference line counts are gone.
@@ -511,7 +515,8 @@ Freshness and accuracy pass on the ecosystem references. No structural changes; 
 
 Initial release. Universal TUI/CLI design principles in `SKILL.md` routing to eight reference files covering the Go, Rust, Python, and TypeScript ecosystems plus CLI basics, visual patterns, interaction patterns, and exemplar apps.
 
-[Unreleased]: https://github.com/gfargo/tui-design-skill/compare/v1.10.0...HEAD
+[Unreleased]: https://github.com/gfargo/tui-design-skill/compare/v1.10.1...HEAD
+[1.10.1]: https://github.com/gfargo/tui-design-skill/compare/v1.10.0...v1.10.1
 [1.10.0]: https://github.com/gfargo/tui-design-skill/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/gfargo/tui-design-skill/compare/v1.8.2...v1.9.0
 [1.8.2]: https://github.com/gfargo/tui-design-skill/compare/v1.8.1...v1.8.2
